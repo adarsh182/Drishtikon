@@ -13,6 +13,8 @@ export interface BarXAxisProps {
   showAllLabels?: boolean;
   /** Maximum number of labels to show. Default: 12 */
   maxLabels?: number;
+  /** Label rotation angle in degrees (e.g. -25 or -35). Default: 0 */
+  angle?: number;
 }
 
 interface BarXAxisLabelProps {
@@ -22,6 +24,7 @@ interface BarXAxisLabelProps {
   isHovering: boolean;
   tickerHalfWidth: number;
   labelWidth: number;
+  angle?: number;
 }
 
 function BarXAxisLabel({
@@ -31,6 +34,7 @@ function BarXAxisLabel({
   isHovering,
   tickerHalfWidth,
   labelWidth,
+  angle,
 }: BarXAxisLabelProps) {
   const fadeBuffer = 20;
   const fadeRadius = tickerHalfWidth + fadeBuffer;
@@ -43,6 +47,37 @@ function BarXAxisLabel({
     } else if (distance < fadeRadius) {
       opacity = (distance - tickerHalfWidth) / fadeBuffer;
     }
+  }
+
+  if (angle) {
+    return (
+      <div
+        className="absolute pointer-events-none"
+        style={{
+          left: x,
+          bottom: 12,
+          width: 0,
+          display: "flex",
+          justifyContent: "flex-end",
+        }}
+      >
+        <motion.span
+          animate={{ opacity }}
+          className={cn("whitespace-nowrap text-chart-label text-[11px] font-semibold text-slate-600")}
+          initial={{ opacity: 1 }}
+          style={{
+            transform: `rotate(${angle}deg)`,
+            transformOrigin: "top right",
+            textAlign: "right",
+            whiteSpace: "nowrap",
+            paddingRight: "6px",
+          }}
+          transition={{ duration: 0.4, ease: "easeInOut" }}
+        >
+          {label}
+        </motion.span>
+      </div>
+    );
   }
 
   // Zero-width container approach for perfect centering
@@ -59,24 +94,18 @@ function BarXAxisLabel({
     >
       <motion.span
         animate={{ opacity }}
-        className={cn("text-chart-label text-[10px] sm:text-[11px] font-medium leading-tight select-none")}
+        className={cn("whitespace-nowrap text-chart-label text-xs")}
         initial={{ opacity: 1 }}
         style={{
-          display: "-webkit-box",
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          wordBreak: "break-word",
-          overflowWrap: "break-word",
-          hyphens: "auto",
-          maxWidth: Math.max(labelWidth - 6, 44),
-          width: Math.max(labelWidth - 6, 44),
+          display: "block",
+          height: "2.2em",
+          lineHeight: 1.1,
+          maxWidth: Math.max(labelWidth - 12, 40),
+          width: Math.max(labelWidth - 12, 40),
           textAlign: "center",
           whiteSpace: "normal",
         }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
-        title={label}
       >
         {label}
       </motion.span>
@@ -108,6 +137,7 @@ const BarXAxisInner = memo(function BarXAxisInner({
   tickerHalfWidth = 50,
   showAllLabels = false,
   maxLabels = 12,
+  angle,
   container,
 }: BarXAxisProps & { container: HTMLDivElement }) {
   const { margin, tooltipData, barScale, bandWidth, barXAccessor, data } =
@@ -152,11 +182,12 @@ const BarXAxisInner = memo(function BarXAxisInner({
     <div className="pointer-events-none absolute inset-0">
       {labelsToShow.map((item) => (
         <BarXAxisLabel
+          angle={angle}
           crosshairX={crosshairX}
           isHovering={isHovering}
           key={`${item.label}-${item.x}`}
           label={item.label}
-            labelWidth={bandWidth ?? 48}
+          labelWidth={bandWidth ?? 48}
           tickerHalfWidth={tickerHalfWidth}
           x={item.x}
         />
