@@ -138,14 +138,14 @@ export default function UploadPage() {
           <div className="absolute -bottom-32 -right-32 w-[600px] h-[600px] bg-[#138808]/30 rounded-full blur-[130px] animate-float-slow [animation-delay:3s]" />
         </div>
 
-        <div className="relative max-w-xl mx-auto text-center space-y-8 animate-in fade-in zoom-in-95 duration-500 bg-white/85 backdrop-blur-2xl border border-white/80 p-8 sm:p-12 rounded-3xl shadow-2xl shadow-indigo-950/10">
+        <div className="relative max-w-xl mx-auto text-center space-y-8 animate-in fade-in zoom-in-95 duration-500 bg-white/85 backdrop-blur-2xl border border-white/80 p-8 sm:p-12 rounded-3xl shadow-2xl shadow-black-950/10">
           {/* Gemini-Style Rotating Tricolor Orbital Core */}
           <div className="relative w-28 h-28 mx-auto flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#FF9933] via-[#1E40AF] to-[#138808] animate-tricolor-spin p-[3.5px] shadow-xl shadow-indigo-500/20">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#FF9933] via-[#1E40AF] to-[#138808] animate-tricolor-spin p-[3.5px] shadow-xl shadow-black-500/20">
               <div className="w-full h-full bg-white rounded-full" />
             </div>
             <div className="relative z-10 w-20 h-20 rounded-full bg-gradient-to-b from-slate-50 to-white border border-slate-100 flex items-center justify-center shadow-inner">
-              <Sparkles size={32} className="text-indigo-600 animate-pulse" />
+              <Sparkles size={32} className="text-black-600 animate-pulse" />
             </div>
           </div>
 
@@ -170,7 +170,7 @@ export default function UploadPage() {
                   loadingStep > s.step
                     ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm'
                     : loadingStep === s.step
-                    ? 'border-indigo-600 border-t-transparent animate-spin'
+                    ? 'border-black-600 border-t-transparent animate-spin'
                     : 'border-slate-200 bg-white'
                 }`}>
                   {loadingStep > s.step && <Check size={12} strokeWidth={4} />}
@@ -185,26 +185,15 @@ export default function UploadPage() {
       </div>
     );
   }
-
+  
   return (
-    <div className="-m-4 sm:-m-6 lg:-m-8 p-4 sm:p-8 lg:p-12 min-h-[calc(100vh-62px)] lg:min-h-screen bg-gradient-to-b from-orange-100/70 via-slate-50/90 to-emerald-100/70 relative overflow-hidden">
-      {/* Full-bleed Tricolor Ambient Background Canvas */}
-      <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-        {/* Saffron Aura (Top) */}
-        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-[#FF9933]/25 rounded-full blur-[130px] animate-float-slow" />
-        
-        {/* Ashoka Navy Aura (Center) */}
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[550px] bg-[#1E40AF]/15 rounded-full blur-[150px] animate-pulse" />
-        
-        {/* India Green Aura (Bottom) */}
-        <div className="absolute -bottom-32 -right-32 w-[650px] h-[650px] bg-[#138808]/25 rounded-full blur-[140px] animate-float-slow [animation-delay:4s]" />
-      </div>
-
-      <div className="relative space-y-10 max-w-4xl mx-auto py-2">
+    <div className="-m-4 sm:-m-6 lg:-m-8 p-4 sm:p-8 lg:p-12 min-h-[calc(100vh-62px)] lg:min-h-screen bg-[#f5f5f7] relative overflow-hidden">
+    
+    <div className="relative space-y-10 max-w-4xl mx-auto py-2">
 
       {/* Gemini-Style Hero Header with Animated Tricolor Flow */}
       <div className="text-center space-y-3 pt-2">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-orange-50 via-indigo-50 to-emerald-50 border border-slate-200 shadow-sm">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-orange-50 via-black-50 to-emerald-50 border border-slate-200 shadow-sm">
           <Sparkles size={14} className="text-orange-500 animate-spin" />
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
             Drishtikon · National Consultation Intelligence
@@ -214,7 +203,7 @@ export default function UploadPage() {
 
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-slate-900">
           Ingest Consultation{' '}
-          <span className="bg-gradient-to-r from-[#FF7722] via-[#2563EB] to-[#16A34A] bg-clip-text text-transparent animate-tricolor-flow">
+          <span className="bg-gradient-to-r from-[#212122] via-[#C7AD57] to-[#CFC2A1] bg-clip-text text-transparent animate-tricolor-flow">
             Feedback Dataset
           </span>
         </h1>
@@ -312,7 +301,7 @@ export default function UploadPage() {
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-4">
             <button
               onClick={() => navigate('/dashboard')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-6 py-3.5 rounded-xl transition-all active:scale-95 shadow-md shadow-indigo-600/20"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-6 py-3.5 rounded-xl transition-all active:scale-95 shadow-md shadow-slate-900/20"
             >
               <LayoutDashboard size={16} strokeWidth={2.5} /> Open Analytics Dashboard
             </button>
@@ -327,9 +316,13 @@ export default function UploadPage() {
                 setResult(null);
                 setFile(null);
                 setTitle('');
+                if (fileInputRef.current) {
+                  fileInputRef.current.value = '';
+                }
               }}
-              className="w-full sm:w-auto text-sm font-bold text-slate-500 hover:text-indigo-600 uppercase tracking-widest px-4 py-3 sm:ml-auto transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-sm font-bold px-5 py-3.5 rounded-xl transition-all active:scale-95 shadow-sm sm:ml-auto"
             >
+              <UploadIcon size={16} strokeWidth={2.5} />
               Upload Another
             </button>
           </div>
@@ -340,7 +333,7 @@ export default function UploadPage() {
       {!result && (
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Gemini Animated Tricolor Border Dropzone */}
-          <div className="relative group p-[2px] rounded-2xl bg-gradient-to-r from-[#FF9933] via-[#1E40AF] to-[#138808] transition-all duration-300 hover:shadow-xl hover:shadow-orange-500/10">
+          <div className="relative group p-[2px] rounded-2xl bg-gray-200">
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -351,9 +344,9 @@ export default function UploadPage() {
               onClick={() => fileInputRef.current?.click()}
               className={`rounded-[14px] p-8 sm:p-14 text-center cursor-pointer transition-all duration-300 ${
                 dragOver
-                  ? 'bg-indigo-50/90 ring-4 ring-indigo-400/30'
+                  ? 'bg-black-50/90 ring-4 ring-black-400/30'
                   : file
-                  ? 'bg-emerald-50/70'
+                  ? 'bg-gradient-to-r from-gray-100 to-[#f8eed4]'
                   : 'bg-white/95 hover:bg-slate-50/90 backdrop-blur-xl'
               }`}
             >
@@ -368,10 +361,10 @@ export default function UploadPage() {
               {/* Gemini Concentric Tricolor Ring Icon */}
               <div className="relative w-20 h-20 mx-auto mb-5 flex items-center justify-center">
                 <div className={`absolute inset-0 rounded-full border-2 border-dashed transition-all duration-500 ${
-                  file ? 'border-emerald-400 animate-spin [animation-duration:15s]' : 'border-indigo-300 animate-spin [animation-duration:20s]'
+                  file ? 'border-emerald-400 animate-spin [animation-duration:15s]' : 'border-black-300 animate-spin [animation-duration:20s]'
                 }`} />
                 <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-sm ${
-                  file ? 'bg-emerald-500 text-white' : 'bg-gradient-to-tr from-orange-100 via-indigo-100 to-emerald-100 text-indigo-700 group-hover:scale-105'
+                  file ? 'bg-emerald-500 text-white' : 'bg-gradient-to-tr from-orange-100 via-black-100 to-emerald-100 text-black-700 group-hover:scale-105'
                 }`}>
                   {file ? <FileType size={28} strokeWidth={2.5} /> : <UploadIcon size={28} strokeWidth={2.5} />}
                 </div>
@@ -386,17 +379,14 @@ export default function UploadPage() {
                   <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
                     {(file.size / 1024).toFixed(1)} KB · CSV Dataset
                   </p>
-                  <span className="inline-block mt-3 text-xs font-bold uppercase tracking-wider text-indigo-600 hover:text-indigo-800 bg-white border border-indigo-200 px-3 py-1.5 rounded-md shadow-sm transition-all hover:bg-indigo-50">
+                  <span className="inline-block mt-3 text-xs font-bold uppercase tracking-wider text-black-600 hover:text-black-800 bg-white border border-black-200 px-3 py-1.5 rounded-md shadow-sm transition-all hover:bg-black-50">
                     Replace Selected File
                   </span>
                 </div>
               ) : (
                 <div className="space-y-2.5 max-w-lg mx-auto">
                   <p className="text-lg font-bold text-slate-800 tracking-tight">
-                    Drag and drop consultation CSV here, or{' '}
-                    <span className="text-indigo-600 underline decoration-2 underline-offset-4 hover:text-indigo-800">
-                      browse computer
-                    </span>
+                    Drag and drop consultation CSV here, or browse files.
                   </p>
                   <p className="text-xs font-medium text-slate-500 leading-relaxed">
                     Supports feedback submissions with columns for comments, policy versions, stakeholder demographics, and sections.
@@ -418,7 +408,7 @@ export default function UploadPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Companies Act Amendment 2026"
-                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all bg-slate-50 focus:bg-white shadow-sm"
+                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-black-500 focus:ring-2 focus:ring-black-500/20 transition-all bg-slate-50 focus:bg-white shadow-sm"
               />
             </div>
 
@@ -427,7 +417,7 @@ export default function UploadPage() {
               <span className="block text-sm font-bold text-slate-900 tracking-tight">Dataset Destination</span>
               <div className="grid sm:grid-cols-2 gap-4">
                 <label className={`flex flex-col gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                  !replace ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'
+                  !replace ? 'border-black-600 bg-black-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'
                 }`}>
                   <div className="flex items-center gap-3">
                     <input
@@ -435,7 +425,7 @@ export default function UploadPage() {
                       name="mode"
                       checked={!replace}
                       onChange={() => setReplace(false)}
-                      className="w-4 h-4 text-indigo-600 focus:ring-indigo-500"
+                      className="w-4 h-4 text-black-600 focus:ring-black-500"
                     />
                     <span className="font-bold text-sm text-slate-900">Create new consultation archive</span>
                   </div>
@@ -445,7 +435,7 @@ export default function UploadPage() {
                 </label>
 
                 <label className={`flex flex-col gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                  replace ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'
+                  replace ? 'border-black-600 bg-black-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'
                 } ${consultations.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}>
                   <div className="flex items-center gap-3">
                     <input
@@ -454,7 +444,7 @@ export default function UploadPage() {
                       checked={replace}
                       disabled={consultations.length === 0}
                       onChange={() => setReplace(true)}
-                      className="w-4 h-4 text-indigo-600 focus:ring-indigo-500"
+                      className="w-4 h-4 text-black-600 focus:ring-black-500"
                     />
                     <span className="font-bold text-sm text-slate-900">Replace existing dataset</span>
                   </div>
@@ -475,7 +465,7 @@ export default function UploadPage() {
                     id="target-dataset"
                     value={targetConsultationId ?? consultations[0]?.id ?? ''}
                     onChange={(e) => setTargetConsultationId(Number(e.target.value))}
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 bg-white focus:outline-none focus:border-black-500 focus:ring-2 focus:ring-black-500/20 shadow-sm"
                   >
                     {consultations.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -501,7 +491,7 @@ export default function UploadPage() {
             <button
               type="submit"
               disabled={!file}
-              className="w-full sm:w-auto inline-flex justify-center items-center gap-2.5 bg-gradient-to-r from-[#FF7722] via-[#2563EB] to-[#16A34A] hover:opacity-95 text-white text-sm font-black px-8 py-3.5 rounded-xl transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-indigo-500/20"
+              className="w-full sm:w-auto inline-flex justify-center items-center gap-2.5 bg-gradient-to-r from-gray-100 to-[#f8eed4] hover:opacity-95 text-black text-sm font-black px-8 py-3.5 rounded-xl transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-black-500/20"
             >
               <Sparkles size={16} /> Run Full Analysis Pipeline <ArrowRight size={16} strokeWidth={2.5} />
             </button>
@@ -515,7 +505,7 @@ export default function UploadPage() {
           <div className="flex items-center gap-3">
             <div className="h-px bg-slate-200 flex-1" />
             <div className="flex items-center gap-2 bg-slate-100 px-4 py-1.5 rounded-full border border-slate-200 shadow-sm">
-              <FolderOpen size={14} className="text-indigo-600" />
+              <FolderOpen size={14} className="text-black-600" />
               <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                 Or Continue With Existing Dataset ({consultations.length})
               </span>
@@ -532,17 +522,17 @@ export default function UploadPage() {
                   onClick={() => handleOpenDataset(c.id)}
                   className={`group p-5 rounded-2xl border-2 transition-all cursor-pointer bg-white/95 backdrop-blur-xl hover:shadow-xl hover:-translate-y-0.5 relative overflow-hidden flex flex-col justify-between ${
                     isCurrent
-                      ? 'border-indigo-600 ring-2 ring-indigo-500/20 shadow-md shadow-indigo-500/5'
-                      : 'border-slate-200 hover:border-indigo-400 shadow-sm'
+                      ? 'border-black-600 ring-2 ring-blue-500/20 shadow-md shadow-blue-500/5'
+                      : 'border-slate-200 hover:border-black-400 shadow-sm'
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 flex items-center justify-center font-bold text-xs">
+                        <div className="w-8 h-8 rounded-lg bg-black-50 text-black-700 border border-black-100 flex items-center justify-center font-bold text-xs">
                           #{c.id}
                         </div>
-                        <h4 className="text-sm font-black text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                        <h4 className="text-sm font-black text-slate-900 group-hover:text-black-600 transition-colors line-clamp-1">
                           {c.title}
                         </h4>
                       </div>
@@ -561,8 +551,8 @@ export default function UploadPage() {
                       <Database size={13} className="text-slate-400" />
                       <span>{c.total_comments ? `${c.total_comments.toLocaleString()} comments` : '436 comments'}</span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-indigo-600 group-hover:text-indigo-700 font-bold text-xs uppercase tracking-wider">
-                      Launch Analytics <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                    <span className="inline-flex items-center gap-1.5 text-black-600 group-hover:text-blue-700 font-bold text-xs uppercase tracking-wider">
+                      <u>Launch Analytics</u> <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>
                 </div>
@@ -573,5 +563,5 @@ export default function UploadPage() {
       )}
       </div>
     </div>
-  );
+    );
 }

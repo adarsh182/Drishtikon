@@ -159,7 +159,7 @@ export default function Issues() {
         </p>
         <Link
           to="/upload"
-          className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
         >
           Upload Consultation CSV
         </Link>
@@ -187,7 +187,7 @@ export default function Issues() {
         <div>
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900">Issues & Evidence Review</h2>
-            <span className="px-2 py-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded uppercase tracking-widest shadow-sm">
+            <span className="px-2 py-1 text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded uppercase tracking-widest shadow-sm">
               {issues.length} Categories
             </span>
           </div>
@@ -211,7 +211,7 @@ export default function Issues() {
                 placeholder="Filter issue categories..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-md text-sm font-medium focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors placeholder:text-slate-400"
+                className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-md text-sm font-medium focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors placeholder:text-slate-400"
               />
             </div>
 
@@ -249,19 +249,19 @@ export default function Issues() {
                     key={issue.issue}
                     type="button"
                     onClick={() => handleSelectIssue(issue.issue)}
-                    className={`w-full text-left p-4 transition-all flex items-start justify-between gap-3 relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-indigo-600 before:transition-opacity ${
+                    className={`w-full text-left p-4 transition-all flex items-start justify-between gap-3 relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-blue-600 before:transition-opacity ${
                       isSelected
-                        ? 'bg-indigo-50/50 text-indigo-900 before:opacity-100'
+                        ? 'bg-blue-50/50 text-blue-900 before:opacity-100'
                         : 'hover:bg-slate-50 text-slate-900 before:opacity-0 hover:before:opacity-100'
                     }`}
                   >
                     <div className="min-w-0 flex-1 pl-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`text-sm font-bold tracking-tight truncate ${isSelected ? 'text-indigo-900' : 'text-slate-900'}`}>
+                        <span className={`text-sm font-bold tracking-tight truncate ${isSelected ? 'text-blue-900' : 'text-slate-900'}`}>
                           {issue.issue}
                         </span>
                       </div>
-                      <div className={`text-[11px] mt-1.5 flex items-center gap-2 font-bold uppercase tracking-widest ${isSelected ? 'text-indigo-500' : 'text-slate-500'}`}>
+                      <div className={`text-[11px] mt-1.5 flex items-center gap-2 font-bold uppercase tracking-widest ${isSelected ? 'text-blue-500' : 'text-slate-500'}`}>
                         <span>{issue.count.toLocaleString()} cmts</span>
                         <span className="text-slate-300">•</span>
                         <span className={isSelected ? 'text-rose-500' : 'text-rose-600'}>
@@ -328,8 +328,8 @@ export default function Issues() {
                     </div>
                     
                     {/* Explanation */}
-                    <div className="bg-indigo-50/50 border border-indigo-100 rounded-lg p-3">
-                      <div className="flex items-center gap-1.5 mb-1 text-indigo-700">
+                    <div className="bg-blue-50/50 border border-blue-100 rounded-lg p-3">
+                      <div className="flex items-center gap-1.5 mb-1 text-blue-700">
                         <BrainCircuit size={14} strokeWidth={2.5} />
                         <span className="text-[10px] font-bold uppercase tracking-widest">AI Analysis</span>
                       </div>
@@ -341,7 +341,7 @@ export default function Issues() {
 
                   <Link
                     to={`/comments?issue=${encodeURIComponent(detail.issue)}`}
-                    className="text-xs font-bold text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 hover:text-indigo-900 border border-indigo-200/80 shadow-sm inline-flex items-center gap-1.5 shrink-0 px-3.5 py-2 rounded-md transition-all active:scale-95 whitespace-nowrap mt-0.5"
+                    className="text-xs font-bold text-blue-700 bg-blue-50/70 hover:bg-blue-100 hover:text-blue-900 border border-blue-200/80 shadow-sm inline-flex items-center gap-1.5 shrink-0 px-3.5 py-2 rounded-md transition-all active:scale-95 whitespace-nowrap mt-0.5"
                   >
                     Table View <ExternalLink size={14} strokeWidth={2.5} />
                   </Link>
@@ -416,7 +416,7 @@ export default function Issues() {
                       <button
                         onClick={() => { setSelectedVersionFilter(''); setEvidencePage(1); }}
                         className={`px-2.5 py-1 rounded-sm transition-colors ${
-                          !selectedVersionFilter ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                          !selectedVersionFilter ? 'bg-blue-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                       >
                         All
@@ -426,7 +426,7 @@ export default function Issues() {
                           key={v}
                           onClick={() => { setSelectedVersionFilter(v); setEvidencePage(1); }}
                           className={`px-2.5 py-1 rounded-sm transition-colors ${
-                            selectedVersionFilter === v ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                            selectedVersionFilter === v ? 'bg-blue-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                           }`}
                         >
                           {v}
@@ -455,7 +455,7 @@ export default function Issues() {
                     <div className="divide-y divide-slate-100">
                       {evidence.items.map((comment) => (
                         <div key={comment.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
-                          <blockquote className="text-sm text-slate-900 font-medium leading-relaxed bg-slate-50 p-4 rounded-md border-l-4 border-indigo-400">
+                          <blockquote className="text-sm text-slate-900 font-medium leading-relaxed bg-slate-50 p-4 rounded-md border-l-4 border-blue-400">
                             "{comment.text}"
                           </blockquote>
 
@@ -484,7 +484,7 @@ export default function Issues() {
 
                             <Link
                               to={`/comments?search=${encodeURIComponent(comment.text.slice(0, 30))}`}
-                              className="ml-auto text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition-colors"
+                              className="ml-auto text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors"
                             >
                               Inspect <ExternalLink size={12} strokeWidth={2.5} />
                             </Link>

@@ -589,7 +589,7 @@ const ChartCore = memo(function ChartCore({
     xScale: fakeTimeScale as unknown as ReturnType<
       typeof import("@visx/scale").scaleTime<number>
     >,
-    yScale: isHorizontal ? valueScale : primaryYScale,
+    yScale: isHorizontal || stacked ? valueScale : primaryYScale,
     yScales,
     width,
     height,

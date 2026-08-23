@@ -263,7 +263,7 @@ export default function IssueDetail() {
                     )}
 
                     {comment.aspect && (
-                      <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-medium border border-indigo-100">
+                      <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-medium border border-blue-100">
                         {comment.aspect}
                       </span>
                     )}

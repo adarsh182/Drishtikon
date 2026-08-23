@@ -14,6 +14,7 @@ import { PieChart } from '../components/charts/pie-chart';
 import { PieSlice } from '../components/charts/pie-slice';
 import { Grid } from '../components/charts/grid';
 import { BarXAxis } from '../components/charts/bar-x-axis';
+import { XAxis } from '../components/charts/x-axis';
 import { ChartTooltip, TooltipContent } from '../components/charts/tooltip';
 import AnimatedNumber from '../components/AnimatedNumber';
 
@@ -78,7 +79,7 @@ export default function Dashboard() {
         </p>
         <Link
           to="/upload"
-          className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2 rounded-md transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2 rounded-md transition-colors shadow-sm"
         >
           Upload Consultation CSV <ArrowRight size={16} />
         </Link>
@@ -91,6 +92,12 @@ export default function Dashboard() {
     { label: 'Neutral', value: data.kpis.neutral, color: COLORS.Neutral },
     { label: 'Negative', value: data.kpis.negative, color: COLORS.Negative },
   ];
+  const sectionChartData = data.sections.slice(0, 6).map((section) => ({
+    ...section,
+    positive_pct: Number(section.positive_pct) || 0,
+    neutral_pct: Number(section.neutral_pct) || 0,
+    negative_pct: Number(section.negative_pct) || 0,
+  }));
   const sentimentChartData = data.sentiment_by_version.map((entry, index) => ({
     ...entry,
     date: new Date(index * 86_400_000),
@@ -119,10 +126,10 @@ export default function Dashboard() {
 
       {/* Compact Responsive Animated KPI Row */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-indigo-300 transition-colors">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-blue-300 transition-colors">
           <div>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-              <Users size={12} className="text-indigo-500" /> Total Feedback
+              <Users size={12} className="text-blue-500" /> Total Feedback
             </span>
             <p className="text-3xl font-black text-slate-900 mt-1.5 tracking-tight">
               <AnimatedNumber value={data.kpis.total} />
@@ -173,10 +180,10 @@ export default function Dashboard() {
           </span>
         </div>
 
-        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-indigo-300 transition-colors col-span-2 lg:col-span-1">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-blue-300 transition-colors col-span-2 lg:col-span-1">
           <div>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-              <GitCompare size={12} className="text-indigo-500" /> Drafts Evaluated
+              <GitCompare size={12} className="text-blue-500" /> Drafts Evaluated
             </span>
             <p className="text-3xl font-black text-slate-900 mt-1.5 tracking-tight">
               <AnimatedNumber value={data.versions.length} />
@@ -229,13 +236,14 @@ export default function Dashboard() {
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Sentiment Trajectory
             </h3>
-            <Link to="/evolution" className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-              Policy Evolution <ArrowRight size={14} />
+            <Link to="/evolution" className="text-xs font-bold text-blue-600 hover:text-blue-1000 flex items-center gap-1">
+              <u>Policy Evolution</u> <ArrowRight size={14} />
             </Link>
           </div>
-          <div className="h-[240px] w-full min-w-0 overflow-hidden">
-            <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 20, left: 28 }}>
+          <div className="h-[260px] w-full min-w-0">
+            <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 40, left: 28 }}>
               <Grid horizontal numTicksRows={5} />
+              <XAxis labels={data.sentiment_by_version.map((entry) => entry.version)} numTicks={data.sentiment_by_version.length} />
               <Area dataKey="positive_pct" stroke={COLORS.Positive} fill={COLORS.Positive} fillOpacity={0.14} strokeWidth={3} showMarkers fadeEdges={false} />
               <Area dataKey="neutral_pct" stroke={COLORS.Neutral} fill="transparent" fillOpacity={0} strokeWidth={2} fadeEdges={false} />
               <Area dataKey="negative_pct" stroke={COLORS.Negative} fill={COLORS.Negative} fillOpacity={0.12} strokeWidth={3} showMarkers fadeEdges={false} />
@@ -261,8 +269,8 @@ export default function Dashboard() {
                   Critical Concerns
                 </h3>
               </div>
-              <Link to="/issues" className="text-xs font-bold text-indigo-600 hover:text-indigo-800">
-                All Issues ({data.top_issues.length}) &rarr;
+              <Link to="/issues" className="text-xs font-bold text-blue-600 hover:text-blue-1000">
+                <u>All Issues </u>({data.top_issues.length}) &rarr;
               </Link>
             </div>
 
@@ -274,10 +282,10 @@ export default function Dashboard() {
                   <Link
                     key={issue.issue}
                     to={`/issues?issue=${encodeURIComponent(issue.issue)}`}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between py-3 px-5 hover:bg-slate-50 transition-colors group gap-3 relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-indigo-600 before:opacity-0 hover:before:opacity-100 before:transition-opacity"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between py-3 px-5 hover:bg-slate-50 transition-colors group gap-3 relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-blue-600 before:opacity-0 hover:before:opacity-100 before:transition-opacity"
                   >
                     <div className="pr-4 flex-1">
-                      <span className="text-sm font-bold text-slate-900 group-hover:text-indigo-700 block mb-1">
+                      <span className="text-sm font-bold text-slate-900 group-hover:text-blue-700 block mb-1">
                         {issue.issue}
                       </span>
                       <span className="text-[11px] font-bold text-slate-500 flex flex-wrap items-center gap-2 uppercase tracking-wide">
@@ -303,7 +311,7 @@ export default function Dashboard() {
                           {Math.round(issue.priority_score)} / 100
                         </span>
                       </div>
-                      <ArrowRight size={16} className="text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all hidden sm:block" />
+                      <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition-all hidden sm:block" />
                     </div>
                   </Link>
                 ))
@@ -314,15 +322,15 @@ export default function Dashboard() {
           <div className="p-4 border-t border-slate-100 bg-slate-50/50 text-right">
             <Link
               to="/issues"
-              className="text-xs font-bold text-slate-700 hover:text-indigo-700 inline-flex items-center gap-1.5 transition-colors"
+              className="text-xs font-bold text-blue-600 hover:text-blue-1000 inline-flex items-center gap-1.5 transition-colors"
             >
-              Open Master-Detail Inspector <ArrowRight size={14} />
+              <u>Open Master-Detail Inspector </u><ArrowRight size={14} />
             </Link>
           </div>
         </div>
 
         {/* Feedback by Policy Section */}
-        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex flex-col">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex h-full flex-col">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-100 pb-3">
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Feedback Distribution by Section
@@ -333,8 +341,8 @@ export default function Dashboard() {
               <span className="flex items-center gap-1 text-rose-600"><span className="w-2 h-2 rounded-full bg-rose-500"/> Negative</span>
             </div>
           </div>
-          <div className="h-[260px] w-full min-w-0 overflow-hidden">
-            <BarChart className="h-full !aspect-auto overflow-hidden" data={data.sections.slice(0, 6)} xDataKey="section" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }} stacked>
+          <div className="min-h-[260px] w-full min-w-0 flex-1">
+            <BarChart className="h-full w-full !aspect-auto" data={sectionChartData} xDataKey="section" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }} stacked>
               <Grid horizontal numTicksRows={5} />
               <BarXAxis maxLabels={6} />
               <Bar dataKey="positive_pct" fill={COLORS.Positive} stackGap={1} />
@@ -424,14 +432,14 @@ export default function Dashboard() {
         <div className="grid sm:grid-cols-3 gap-4">
           <Link
             to="/evolution"
-            className="flex flex-col justify-between p-4 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group hover:shadow-sm"
+            className="flex flex-col justify-between p-4 rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 transition-all group hover:shadow-sm"
           >
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+              <div className="w-10 h-10 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                 <GitCompare size={20} strokeWidth={2.5} />
               </div>
               <div>
-                <span className="text-sm font-bold text-slate-900 group-hover:text-indigo-700 block">
+                <span className="text-sm font-bold text-slate-900 group-hover:text-blue-700 block">
                   Policy Evolution Matrix
                 </span>
                 <p className="text-xs font-medium text-slate-500 mt-1 leading-relaxed">
@@ -439,8 +447,8 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-indigo-600 mt-4">
-              <span>View Trajectory</span>
+            <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-1000 mt-4">
+              <u>View Trajectory</u>
               <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
@@ -463,7 +471,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-rose-600 mt-4">
-              <span>Inspect Evidence</span>
+              <u>Inspect Evidence</u>
               <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
@@ -486,7 +494,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-slate-700 mt-4">
-              <span>Browse Comments</span>
+              <u>Browse Comments</u>
               <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
