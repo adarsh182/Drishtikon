@@ -85,6 +85,7 @@ def generate_embeddings_batch(texts: list[str], batch_size: int = 32) -> list[li
         return [None] * len(texts)
 
     try:
+        logger.debug(f"Batch embedding encoding {len(texts)} texts (batch_size={batch_size})")
         cleaned_texts = [t.strip() if t else "" for t in texts]
         embeddings = model.encode(cleaned_texts, batch_size=batch_size, normalize_embeddings=True, show_progress_bar=False)
         return [[round(float(x), 6) for x in emb] for emb in embeddings]

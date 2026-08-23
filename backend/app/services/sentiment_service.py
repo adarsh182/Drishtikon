@@ -255,6 +255,7 @@ def analyze_sentiment(text: str) -> dict[str, Any]:
         }
 
     lang, lang_conf = detect_language(cleaned)
+    logger.debug(f"Sentiment analysis input len={len(cleaned)}, lang={lang} (conf={lang_conf})")
 
     # 1. Primary: Local Multilingual ML model
     pipe = _load_pipeline()

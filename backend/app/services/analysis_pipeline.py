@@ -80,6 +80,27 @@ def analyze_comment_text(text: str) -> dict[str, Any]:
 
 
 
+def _build_comment_analysis(comment_id: int, result: dict[str, Any]) -> CommentAnalysis:
+    """Helper factory function to construct CommentAnalysis entity from analysis dictionary."""
+    return CommentAnalysis(
+        comment_id=comment_id,
+        sentiment=result["sentiment"],
+        confidence=result["confidence"],
+        model_name=result["model_name"],
+        topics=result.get("topics"),
+        issue=result.get("issue"),
+        issue_confidence=result.get("issue_confidence"),
+        detected_language=result.get("detected_language"),
+        language_confidence=result.get("language_confidence"),
+        embedding=result.get("embedding"),
+        aspect=result.get("aspect"),
+        aspect_confidence=result.get("aspect_confidence"),
+        argument_evidence=result.get("argument_evidence"),
+        embedding_model=result.get("embedding_model"),
+        english_translation=result.get("english_translation"),
+    )
+
+
 def process_and_store_comments(
     db: Session,
     consultation_id: int,
@@ -87,6 +108,12 @@ def process_and_store_comments(
     rows: list[dict[str, Any]],
     batch_size: int = 100,
 ) -> dict[str, Any]:
+    """
+    Process incoming CSV rows through the NLP pipeline and persist comments & analyses.
+    Supports transactional nested batches with graceful per-row error recovery.
+    """
+    logger.info(f"Starting ingestion pipeline for consultation #{consultation_id} ({len(rows)} rows, batch_size={batch_size})")
+
     stored = 0
     failed_rows = 0
     row_errors = []
@@ -100,42 +127,26 @@ def process_and_store_comments(
         if not batch_items:
             return
 
-        # Try to flush the entire batch
+        # 1. Try atomic batch insertion first
         try:
             with db.begin_nested():
                 for item in batch_items:
                     db.add(item["comment"])
                 db.flush()
-                
+
                 for item in batch_items:
                     result = item["analysis"]
                     sentiments[result["sentiment"]] = sentiments.get(result["sentiment"], 0) + 1
                     if result.get("issue"):
                         issues_detected.add(result["issue"])
-                    db.add(CommentAnalysis(
-                        comment_id=item["comment"].id,
-                        sentiment=result["sentiment"],
-                        confidence=result["confidence"],
-                        model_name=result["model_name"],
-                        topics=result.get("topics"),
-                        issue=result.get("issue"),
-                        issue_confidence=result.get("issue_confidence"),
-                        detected_language=result.get("detected_language"),
-                        language_confidence=result.get("language_confidence"),
-                        embedding=result.get("embedding"),
-                        aspect=result.get("aspect"),
-                        aspect_confidence=result.get("aspect_confidence"),
-                        argument_evidence=result.get("argument_evidence"),
-                        embedding_model=result.get("embedding_model"),
-                        english_translation=result.get("english_translation"),
-                    ))
+                    db.add(_build_comment_analysis(item["comment"].id, result))
                 db.flush()
             stored += len(batch_items)
             return
         except SQLAlchemyError as batch_err:
-            logger.warning(f"Batch insert failed, falling back to row-by-row: {str(batch_err)}")
-        
-        # Fallback to row-by-row if batch failed
+            logger.warning(f"Batch insert of {len(batch_items)} items failed, falling back to row-by-row: {batch_err}")
+
+        # 2. Graceful fallback: row-by-row isolation so valid rows still succeed
         for item in batch_items:
             try:
                 with db.begin_nested():
@@ -145,23 +156,7 @@ def process_and_store_comments(
                     sentiments[result["sentiment"]] = sentiments.get(result["sentiment"], 0) + 1
                     if result.get("issue"):
                         issues_detected.add(result["issue"])
-                    db.add(CommentAnalysis(
-                        comment_id=item["comment"].id,
-                        sentiment=result["sentiment"],
-                        confidence=result["confidence"],
-                        model_name=result["model_name"],
-                        topics=result.get("topics"),
-                        issue=result.get("issue"),
-                        issue_confidence=result.get("issue_confidence"),
-                        detected_language=result.get("detected_language"),
-                        language_confidence=result.get("language_confidence"),
-                        embedding=result.get("embedding"),
-                        aspect=result.get("aspect"),
-                        aspect_confidence=result.get("aspect_confidence"),
-                        argument_evidence=result.get("argument_evidence"),
-                        embedding_model=result.get("embedding_model"),
-                        english_translation=result.get("english_translation"),
-                    ))
+                    db.add(_build_comment_analysis(item["comment"].id, result))
                     db.flush()
                 stored += 1
             except Exception as row_err:
