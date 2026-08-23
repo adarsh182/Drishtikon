@@ -45,13 +45,15 @@ function BarXAxisLabel({
     }
   }
 
+  const effectiveWidth = Math.max(labelWidth - 6, 56);
+
   // Zero-width container approach for perfect centering
   return (
     <div
       className="absolute"
       style={{
         left: x,
-        bottom: 0,
+        bottom: 2,
         width: 0,
         display: "flex",
         justifyContent: "center",
@@ -59,14 +61,19 @@ function BarXAxisLabel({
     >
       <motion.span
         animate={{ opacity }}
-        className={cn("whitespace-nowrap text-chart-label text-xs")}
+        className={cn("text-chart-label text-[10px] font-medium leading-tight text-slate-600 dark:text-slate-400")}
         initial={{ opacity: 1 }}
+        title={label}
         style={{
-          display: "block",
-          height: "2.2em",
-          lineHeight: 1.1,
-          maxWidth: Math.max(labelWidth - 12, 40),
-          width: Math.max(labelWidth - 12, 40),
+          display: "-webkit-box",
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          wordBreak: "break-word",
+          overflowWrap: "break-word",
+          maxWidth: effectiveWidth,
+          width: effectiveWidth,
           textAlign: "center",
           whiteSpace: "normal",
         }}

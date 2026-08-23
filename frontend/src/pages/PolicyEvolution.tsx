@@ -297,7 +297,7 @@ export default function PolicyEvolution() {
             </span>
           </div>
           <div className="h-[260px] w-full min-w-0 overflow-hidden">
-            <BarChart className="h-full !aspect-auto overflow-hidden" data={issueChartData} xDataKey="issue" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }}>
+            <BarChart className="h-full !aspect-auto overflow-hidden" data={issueChartData} xDataKey="issue" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 44, left: 20 }}>
               <Grid horizontal numTicksRows={5} />
               <BarXAxis maxLabels={6} />
               {versions.map((version, index) => (
