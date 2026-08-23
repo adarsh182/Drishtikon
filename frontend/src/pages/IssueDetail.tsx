@@ -22,7 +22,7 @@ export default function IssueDetail() {
   const [evidenceLoading, setEvidenceLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
+  const [loadingText, setLoadingText] = useState<string>('Connecting to Drishtikon analysis server...');
 
   const fetchIssueDetail = useCallback(() => {
     if (!consultationId || !issueName) {
@@ -31,7 +31,7 @@ export default function IssueDetail() {
     }
     setLoading(true);
     setError(null);
-    setLoadingText('Connecting to PolicyLens analysis server...');
+    setLoadingText('Connecting to Drishtikon analysis server...');
 
     const slowLoadTimer = setTimeout(() => {
       setLoadingText('The analysis server is starting. This may take a few moments.');

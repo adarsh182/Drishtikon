@@ -15,6 +15,7 @@ import {
   AlertCircle,
   Activity,
   Layers,
+  Filter,
 } from 'lucide-react';
 import { AreaChart, Area } from '../components/charts/area-chart';
 import { BarChart } from '../components/charts/bar-chart';
@@ -65,13 +66,14 @@ export default function PolicyEvolution() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
-  const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
+  const [selectedStakeholder, setSelectedStakeholder] = useState<string>('');
+  const [loadingText, setLoadingText] = useState<string>('Connecting to Drishtikon analysis server...');
 
   const fetchEvolutionData = useCallback(() => {
     if (!selectedConsultationId) return;
     setLoading(true);
     setError(null);
-    setLoadingText('Connecting to PolicyLens analysis server...');
+    setLoadingText('Connecting to Drishtikon analysis server...');
 
     const slowLoadTimer = setTimeout(() => {
       setLoadingText('The analysis server is starting. This may take a few moments.');
@@ -121,6 +123,9 @@ export default function PolicyEvolution() {
   }
 
   const versions = data.sentiment_by_version.map((v) => v.version);
+  const trajectory = selectedStakeholder
+    ? data.stakeholder_sentiment_by_version[selectedStakeholder] || data.sentiment_by_version
+    : data.sentiment_by_version;
   const filteredIssues =
     filterStatus === 'ALL'
       ? data.issue_evolution
@@ -133,7 +138,7 @@ export default function PolicyEvolution() {
     }
     return entry;
   });
-  const sentimentChartData = data.sentiment_by_version.map((entry, index) => ({
+  const sentimentChartData = trajectory.map((entry, index) => ({
     ...entry,
     date: new Date(index * 86_400_000),
   }));
@@ -239,15 +244,29 @@ export default function PolicyEvolution() {
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Overall Sentiment Trajectory Area Chart */}
         <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-5 border-b border-slate-100 pb-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5 border-b border-slate-100 pb-3">
             <div>
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 Overall Sentiment Trajectory
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 uppercase tracking-widest">
-              {versions.length} Drafts
-            </span>
+            <label className="inline-flex w-fit items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <Filter size={12} className="text-blue-600" />
+              Stakeholder
+              <select
+                value={selectedStakeholder}
+                onChange={(event) => setSelectedStakeholder(event.target.value)}
+                className="cursor-pointer bg-transparent text-xs font-bold normal-case text-slate-800 outline-none"
+                aria-label="Filter overall sentiment trajectory by stakeholder"
+              >
+                <option value="">All Stakeholders</option>
+                {data.stakeholders.map((stakeholder) => (
+                  <option key={stakeholder} value={stakeholder}>
+                    {stakeholder}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className="h-[260px] w-full min-w-0">
             <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 40, left: 28 }}>

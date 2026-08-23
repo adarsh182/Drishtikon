@@ -17,13 +17,13 @@ export default function ConsultationDetail() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
+  const [loadingText, setLoadingText] = useState<string>('Connecting to Drishtikon analysis server...');
 
   const fetchConsultationDetail = useCallback(() => {
     if (!id) return;
     setLoading(true);
     setError(null);
-    setLoadingText('Connecting to PolicyLens analysis server...');
+    setLoadingText('Connecting to Drishtikon analysis server...');
 
     const slowLoadTimer = setTimeout(() => {
       setLoadingText('The analysis server is starting. This may take a few moments.');
@@ -50,7 +50,7 @@ export default function ConsultationDetail() {
   const handleSetActiveAndGoToDashboard = () => {
     if (id) {
       setSelectedConsultationId(Number(id));
-      navigate('/');
+      navigate('/dashboard');
     }
   };
 

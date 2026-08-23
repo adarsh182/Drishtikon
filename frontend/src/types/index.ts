@@ -146,6 +146,8 @@ export interface EvolutionItem {
 
 export interface ComparisonData {
   sentiment_by_version: DashboardData['sentiment_by_version'];
+  stakeholders: string[];
+  stakeholder_sentiment_by_version: Record<string, DashboardData['sentiment_by_version']>;
   issue_evolution: EvolutionItem[];
 }
 

@@ -18,7 +18,7 @@ export default function Consultations() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
+  const [loadingText, setLoadingText] = useState<string>('Connecting to Drishtikon analysis server...');
 
   // Delete confirmation modal state
   const [deleteModal, setDeleteModal] = useState<{ id: number; title: string } | null>(null);
@@ -28,7 +28,7 @@ export default function Consultations() {
   const fetchConsultationsData = () => {
     setLoading(true);
     setError(null);
-    setLoadingText('Connecting to PolicyLens analysis server...');
+    setLoadingText('Connecting to Drishtikon analysis server...');
 
     const slowLoadTimer = setTimeout(() => {
       setLoadingText('The analysis server is starting. This may take a few moments.');

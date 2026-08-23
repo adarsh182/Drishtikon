@@ -58,6 +58,19 @@ class TestCsvParser:
         assert result["valid"] is False
         assert any("Unable to identify the comment column" in e for e in result["errors"])
 
+    def test_filtered_row_errors_keep_the_upload_response_contract(self):
+        csv_content = (
+            "comment,stakeholder,version\n"
+            "Valid feedback,Citizen,v1.0\n"
+            ",Citizen,v1.0\n"
+        ).encode("utf-8")
+
+        result = parse_csv(csv_content)
+
+        assert result["row_errors"] == [
+            {"row_number": 3, "status": "FILTERED", "reason": "Empty comment"}
+        ]
+
     def test_parse_csv_utf8_with_bom(self):
         csv_text = "\ufeffcomment,section\nयह बहुत अच्छा प्रस्ताव है,भाग 1\n"
         csv_content = csv_text.encode("utf-8-sig")

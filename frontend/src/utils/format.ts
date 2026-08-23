@@ -13,8 +13,8 @@ export function statusColor(s: string) {
 }
 
 export function priorityColor(p: string) {
-  if (p === 'High') return 'bg-rose-50 text-rose-700 border border-rose-200';
-  if (p === 'Medium') return 'bg-amber-50 text-amber-700 border border-amber-200';
+  if (p.toUpperCase() === 'HIGH') return 'bg-rose-50 text-rose-700 border border-rose-200';
+  if (p.toUpperCase() === 'MEDIUM') return 'bg-amber-50 text-amber-700 border border-amber-200';
   return 'bg-slate-100 text-slate-600 border border-slate-200';
 }
 

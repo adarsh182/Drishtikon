@@ -287,10 +287,10 @@ export default function UploadPage() {
 
               {showErrors && result.row_errors && (
                 <div className="mt-4 max-h-48 overflow-y-auto space-y-2 border-t border-amber-200 pt-3 text-xs font-medium">
-                  {result.row_errors.map((err: any, i: number) => (
+                  {result.row_errors.map((err, i) => (
                     <div key={i} className="flex justify-between items-center bg-white p-2 rounded-md border border-amber-100">
-                      <span className="font-bold">Row {err.row}: <span className="text-rose-600">{err.error}</span></span>
-                      <span className="text-slate-400 truncate max-w-[200px] font-serif italic">"{err.text}"</span>
+                      <span className="font-bold">Row {err.row_number}: <span className="text-rose-600">{err.status}</span></span>
+                      <span className="text-slate-500 truncate max-w-[320px]">{err.reason}</span>
                     </div>
                   ))}
                 </div>

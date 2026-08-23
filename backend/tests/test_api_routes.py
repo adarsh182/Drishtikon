@@ -170,3 +170,44 @@ class TestIssuesApi:
         assert len(issues) == 1
         assert issues[0]["issue"] == "Cross-Border Data Transfer"
         assert issues[0]["count"] == 1
+
+
+class TestComparisonApi:
+    """Test stakeholder-specific sentiment trajectories for Policy Evolution."""
+
+    def test_comparison_groups_sentiment_by_stakeholder_and_version(self, client, test_db):
+        consultation = make_consultation(test_db, title="Stakeholder Trajectory Consultation")
+        versions = [
+            make_draft_version(test_db, consultation_id=consultation.id, version_number="v1.0"),
+            make_draft_version(test_db, consultation_id=consultation.id, version_number="v2.0"),
+            make_draft_version(test_db, consultation_id=consultation.id, version_number="v3.0"),
+        ]
+
+        for version, sentiment in zip(versions, ["Positive", "Negative", "Neutral"]):
+            comment = make_comment(
+                test_db,
+                consultation_id=consultation.id,
+                version_id=version.id,
+                stakeholder_type="Small Business",
+            )
+            make_analysis(test_db, comment_id=comment.id, sentiment=sentiment)
+
+        citizen_comment = make_comment(
+            test_db,
+            consultation_id=consultation.id,
+            version_id=versions[0].id,
+            stakeholder_type="Citizen",
+        )
+        make_analysis(test_db, comment_id=citizen_comment.id, sentiment="Negative")
+        test_db.commit()
+
+        response = client.get(f"/comparison/{consultation.id}")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["stakeholders"] == ["Citizen", "Small Business"]
+        assert data["stakeholder_sentiment_by_version"]["Small Business"] == [
+            {"version": "v1.0", "total": 1, "positive_pct": 100.0, "negative_pct": 0.0, "neutral_pct": 0.0},
+            {"version": "v2.0", "total": 1, "positive_pct": 0.0, "negative_pct": 100.0, "neutral_pct": 0.0},
+            {"version": "v3.0", "total": 1, "positive_pct": 0.0, "negative_pct": 0.0, "neutral_pct": 100.0},
+        ]

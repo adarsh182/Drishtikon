@@ -31,13 +31,13 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [hoveredPieIndex, setHoveredPieIndex] = useState<number | null>(null);
-  const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
+  const [loadingText, setLoadingText] = useState<string>('Connecting to Drishtikon analysis server...');
 
   const fetchDashboard = useCallback(() => {
     if (!selectedConsultationId) return;
     setLoading(true);
     setError(null);
-    setLoadingText('Connecting to PolicyLens analysis server...');
+    setLoadingText('Connecting to Drishtikon analysis server...');
 
     const slowLoadTimer = setTimeout(() => {
       setLoadingText('The analysis server is starting. This may take a few moments.');

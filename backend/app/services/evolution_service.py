@@ -143,7 +143,62 @@ def get_comparison(db: Session, consultation_id: int) -> dict[str, Any]:
             "neutral_pct": round(neu / total * 100, 1),
         })
 
+    stakeholder_rows = (
+        db.query(Comment.stakeholder_type)
+        .filter(
+            Comment.consultation_id == consultation_id,
+            Comment.stakeholder_type.isnot(None),
+            func.trim(Comment.stakeholder_type) != "",
+        )
+        .distinct()
+        .order_by(Comment.stakeholder_type)
+        .all()
+    )
+    stakeholders = [row[0] for row in stakeholder_rows]
+
+    stakeholder_sentiment_rows = (
+        db.query(
+            Comment.stakeholder_type,
+            Comment.version_id,
+            CommentAnalysis.sentiment,
+            func.count(Comment.id),
+        )
+        .join(CommentAnalysis, CommentAnalysis.comment_id == Comment.id)
+        .filter(
+            Comment.consultation_id == consultation_id,
+            Comment.stakeholder_type.isnot(None),
+            func.trim(Comment.stakeholder_type) != "",
+        )
+        .group_by(Comment.stakeholder_type, Comment.version_id, CommentAnalysis.sentiment)
+        .all()
+    )
+    sentiment_counts: dict[tuple[str, int], dict[str, int]] = {}
+    for stakeholder, version_id, sentiment, count in stakeholder_sentiment_rows:
+        counts = sentiment_counts.setdefault(
+            (stakeholder, version_id),
+            {"total": 0, "positive": 0, "negative": 0, "neutral": 0},
+        )
+        counts["total"] += count
+        counts[sentiment.lower()] = counts.get(sentiment.lower(), 0) + count
+
+    stakeholder_sentiment_by_version: dict[str, list[dict[str, Any]]] = {}
+    for stakeholder in stakeholders:
+        trajectory = []
+        for version in versions:
+            counts = sentiment_counts.get((stakeholder, version.id), {})
+            total = counts.get("total", 0)
+            trajectory.append({
+                "version": version.version_number,
+                "total": total,
+                "positive_pct": round(counts.get("positive", 0) / total * 100, 1) if total else 0,
+                "negative_pct": round(counts.get("negative", 0) / total * 100, 1) if total else 0,
+                "neutral_pct": round(counts.get("neutral", 0) / total * 100, 1) if total else 0,
+            })
+        stakeholder_sentiment_by_version[stakeholder] = trajectory
+
     return {
         "sentiment_by_version": sentiment_by_version,
+        "stakeholders": stakeholders,
+        "stakeholder_sentiment_by_version": stakeholder_sentiment_by_version,
         "issue_evolution": get_issue_evolution(db, consultation_id),
     }
