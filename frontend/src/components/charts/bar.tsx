@@ -282,7 +282,8 @@ const BarInner = memo(function BarInner({
         let barHeight: number;
         let barW: number;
 
-        const scale = isHorizontal ? chartYScale : valueScale;
+        const scale =
+          isHorizontal || stacked ? chartYScale : valueScale;
 
         if (isHorizontal) {
           // Horizontal bars: category on y-axis, value on x-axis
@@ -319,9 +320,11 @@ const BarInner = memo(function BarInner({
           if (stacked && stackOffsets) {
             const offset = stackOffsets.get(i)?.get(dataKey) ?? 0;
             const offsetY = scale(offset) ?? innerHeight;
+            const endY = scale(offset + value) ?? offsetY;
+            barHeight = offsetY - endY;
             // Apply stack gap: shift up and reduce height
             const gapOffset = seriesIndex * stackGap;
-            y = offsetY - barHeight - gapOffset;
+            y = endY + gapOffset;
             // Reduce height slightly for non-last bars to create visual gap
             if (!isLastSeries && stackGap > 0) {
               barHeight = Math.max(0, barHeight - stackGap);

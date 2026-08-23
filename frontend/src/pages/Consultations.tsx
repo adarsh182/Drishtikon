@@ -85,7 +85,7 @@ export default function Consultations() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-            <Database size={24} className="text-indigo-600" strokeWidth={2.5} /> Consultation Datasets
+            <Database size={24} className="text-blue-600" strokeWidth={2.5} /> Consultation Datasets
           </h2>
           <p className="text-sm font-medium text-slate-500 mt-1">
             Manage public consultation repositories, stakeholder comments, and policy drafts
@@ -94,9 +94,9 @@ export default function Consultations() {
 
         <Link
           to="/upload"
-          className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2 rounded-md transition-colors shadow-sm active:scale-95"
+          className="inline-flex items-center gap-1.5 bg-gradient-to-r from-gray-100 to-[#f8eed4] hover:gradient-to-r from-gray-100 to-[#f8eed4] text-[#000000] text-sm font-bold px-4 py-2 rounded-md transition-colors shadow-sm active:scale-95"
         >
-          <Plus size={16} strokeWidth={2.5} /> Upload Dataset
+          <Plus size={16} strokeWidth={2.5} /> Upload New Dataset
         </Link>
       </div>
 
@@ -131,7 +131,7 @@ export default function Consultations() {
                     <div className="flex flex-col items-center">
                       <Database className="w-10 h-10 text-slate-200 mb-3" />
                       <p className="text-sm font-bold text-slate-500">No consultation datasets found.</p>
-                      <Link to="/upload" className="text-xs font-bold text-indigo-600 mt-2 hover:underline">Upload a CSV to get started.</Link>
+                      <Link to="/upload" className="text-xs font-bold text-blue-600 mt-2 hover:underline">Upload a CSV to get started.</Link>
                     </div>
                   </td>
                 </tr>
@@ -147,14 +147,14 @@ export default function Consultations() {
                     <tr
                       key={c.id}
                       className={`hover:bg-slate-50 transition-colors group ${
-                        isSelected ? 'bg-indigo-50/30' : ''
+                        isSelected ? 'bg-blue-50/30' : ''
                       }`}
                     >
                       <td className="py-4 px-5">
                         <div>
                           <Link
                             to={`/consultations/${c.id}`}
-                            className={`font-bold text-sm tracking-tight transition-colors ${isSelected ? 'text-indigo-700' : 'text-slate-900 group-hover:text-indigo-700'}`}
+                            className={`font-bold text-sm tracking-tight transition-colors ${isSelected ? 'text-blue-700' : 'text-slate-900 group-hover:text-blue-700'}`}
                           >
                             {c.title}
                           </Link>
@@ -182,7 +182,7 @@ export default function Consultations() {
                       </td>
 
                       <td className="py-4 px-5 text-center">
-                        <span className={`px-2.5 py-1 rounded-sm text-[10px] font-bold uppercase tracking-widest ${isSelected ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'}`}>
+                        <span className={`px-2.5 py-1 rounded-sm text-[10px] font-bold uppercase tracking-widest ${isSelected ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>
                           {c.status}
                         </span>
                       </td>
@@ -190,13 +190,13 @@ export default function Consultations() {
                       <td className="py-4 px-5 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-3">
                           {isSelected ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-100 px-3 py-1.5 rounded-md">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-100 px-3 py-1.5 rounded-md">
                               <Check size={14} strokeWidth={3} /> Selected
                             </span>
                           ) : (
                             <button
                               onClick={() => setSelectedConsultationId(c.id)}
-                              className="text-xs font-bold text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-all active:scale-95"
+                              className="text-xs font-bold text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-300 hover:bg-blue-50 px-3 py-1.5 rounded-md transition-all active:scale-95"
                             >
                               Select
                             </button>
@@ -204,7 +204,7 @@ export default function Consultations() {
 
                           <Link
                             to={`/consultations/${c.id}`}
-                            className="text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 p-1.5 rounded-md transition-colors"
+                            className="text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 p-1.5 rounded-md transition-colors"
                             title="View Consultation Summary"
                           >
                             <LayoutDashboard size={16} strokeWidth={2.5} />

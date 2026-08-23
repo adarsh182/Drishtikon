@@ -190,7 +190,7 @@ export default function CommentDetail() {
         <div className="border-t border-slate-200 p-5 bg-slate-50/40">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-1.5">
-              <Sparkles size={14} className="text-indigo-600" />
+              <Sparkles size={14} className="text-blue-600" />
               <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
                 Semantically Similar Comments (Multilingual Embeddings)
               </h3>
@@ -209,7 +209,7 @@ export default function CommentDetail() {
                       <Link to={`/comments/${sim.comment_id}`} className="font-mono font-medium text-blue-700 hover:underline">
                         #{sim.comment_id}
                       </Link>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
                         {(sim.similarity_score * 100).toFixed(1)}% Match
                       </span>
                       {sim.detected_language && (
