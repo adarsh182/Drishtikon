@@ -236,27 +236,65 @@ def _hf_api_analyze(text: str) -> dict[str, Any] | None:
         return None
 
 
+# Rich Indic & English policy consultation keywords
+POLICY_CRITIQUE_MARKERS = [
+    # Hindi
+    "कठिन", "बोझ", "भारी", "अस्पष्ट", "कठिनाई", "चिंता", "दंडात्मक", "नुकसान", "अतिरिक्त भार", "दोष", "परेशानी", "पुनरावृत्ति", "दोहराव", "अनावश्यक भ्रम", "कठोर", "अनुचित",
+    # Marathi
+    "अतिरिक्त भार", "ताण", "कमी वाटते", "त्रासदायक", "अयोग्य", "कडक", "गोंधळ", "पुनरावृत्ती", "अडचण", "कठीण", "नुकसान",
+    # Gujarati
+    "વધારાનો ભાર", "ગૂંચવણ", "કડક", "ઓછી લાગે છે", "અયોગ્ય", "મુશ્કેલ", "બોજ", "પુનરાવર્તિત", "તકલીફ",
+    # Kannada
+    "ಹೆಚ್ಚುವರಿ ಹೊರೆ", "ಕಡಿಮೆಯಾಗಿದೆ", "ಗೊಂದಲ", "ಕಷ್ಟ", "ಅನಗತ್ಯ", "ಹೊರೆ", "ಪುನರಾವರ್ತನೆ", "ಅನುಚಿತ",
+    # English / Hinglish
+    "burden", "excessive", "harsh", "disproportionate", "unclear", "difficult", "tight", "complicated",
+    "repetitive", "extra burden", "tight timeline", "too severe", "severe", "confusion", "impossible", "unworkable", "penalty", "fine"
+]
+
+POLICY_PRAISE_MARKERS = [
+    # Hindi
+    "स्पष्ट", "आसान", "उपयोगी", "सुधार", "सराहनीय", "पारदर्शी", "सरल", "मदद", "उचित", "व्यवस्थित", "संतोषजनक", "प्रशंसनीय", "सकारात्मक",
+    # Marathi
+    "स्पष्ट", "सोपे", "उपयुक्त", "मदत", "पारदर्शक", "चांगला", "सुधारणा", "व्यवस्थित", "सकारात्मक",
+    # Gujarati
+    "સ્પષ્ટ", "સરળ", "ઉપયોગી", "પારદર્શક", "સુધારેલી", "રાહત", "મદદરૂપ", "વ્યવસ્થિત", "યોગ્ય",
+    # Kannada
+    "ಸ್ಪಷ್ಟ", "ಸುಲಭ", "ಉಪಯುಕ್ತ", "ಪಾರದರ್ಶಕ", "ಸಹಾಯ", "ಸುಧಾರಣೆ", "ಕ್ರಮಬದ್ಧ", "ಉತ್ತಮ",
+    # English / Hinglish
+    "clear", "manageable", "helpful", "reasonable", "transparent", "improve", "welcome", "practical", "good step", "easy", "positive", "effective", "benefit"
+]
+
+
+def _calibrate_policy_sentiment(text: str, model_sentiment: str, confidence: float) -> tuple[str, float]:
+    """Calibrate model sentiment with policy-domain critique / praise signals."""
+    lower = text.lower()
+    critique_count = sum(1 for m in POLICY_CRITIQUE_MARKERS if m.lower() in lower)
+    praise_count = sum(1 for m in POLICY_PRAISE_MARKERS if m.lower() in lower)
+
+    # If the general-purpose model predicted Neutral, but user is expressing clear policy grievance/burden
+    if model_sentiment == "Neutral" and critique_count > praise_count and critique_count >= 1:
+        return "Negative", max(confidence, min(0.92, 0.65 + critique_count * 0.08))
+
+    # If predicted Neutral, but expressing clear policy praise/satisfaction
+    if model_sentiment == "Neutral" and praise_count > critique_count and praise_count >= 1:
+        return "Positive", max(confidence, min(0.92, 0.65 + praise_count * 0.08))
+
+    # If predicted Positive, but contains multiple strong critique markers
+    if model_sentiment == "Positive" and critique_count >= 2 and critique_count > praise_count:
+        return "Negative", 0.75
+
+    return model_sentiment, confidence
+
+
 def _fallback_analyze(text: str) -> dict[str, Any]:
     """Documented keyword fallback when ML model is disabled or unavailable."""
     lower = text.lower()
-    negative_words = [
-        "too", "excessive", "burden", "harsh", "difficult", "complicated",
-        "unclear", "ambiguous", "concern", "oppose", "against", "problem",
-        "unfair", "costly", "impossible", "unworkable", "penalty", "fine",
-        "खराब", "कठिन", "बोझ", "दंड", "नुकसान", "अस्पष्ट", "समस्या", "विरोध"
-    ]
-    positive_words = [
-        "support", "welcome", "improve", "better", "clear", "helpful",
-        "reasonable", "fair", "good", "benefit", "easier", "transparent",
-        "commend", "approve", "positive", "effective",
-        "अच्छा", "स्वागत", "सुधार", "सराहनीय", "पारदर्शी", "लाभ", "उचित"
-    ]
-    neg = sum(1 for w in negative_words if w in lower)
-    pos = sum(1 for w in positive_words if w in lower)
+    neg = sum(1 for w in POLICY_CRITIQUE_MARKERS if w.lower() in lower)
+    pos = sum(1 for w in POLICY_PRAISE_MARKERS if w.lower() in lower)
     if neg > pos and neg > 0:
-        sentiment, confidence = "Negative", min(0.95, 0.55 + neg * 0.08)
+        sentiment, confidence = "Negative", min(0.95, 0.60 + neg * 0.08)
     elif pos > neg and pos > 0:
-        sentiment, confidence = "Positive", min(0.95, 0.55 + pos * 0.08)
+        sentiment, confidence = "Positive", min(0.95, 0.60 + pos * 0.08)
     else:
         sentiment, confidence = "Neutral", 0.6
     return {
@@ -292,9 +330,12 @@ def analyze_sentiment(text: str) -> dict[str, Any]:
             results = pipe(cleaned[:512])[0]
             if isinstance(results, list):
                 best = max(results, key=lambda x: x["score"])
-                sentiment, confidence = _map_label_dynamically(best["label"], best["score"], id2label)
+                raw_sentiment, raw_conf = _map_label_dynamically(best["label"], best["score"], id2label)
             else:
-                sentiment, confidence = _map_label_dynamically(results["label"], results["score"], id2label)
+                raw_sentiment, raw_conf = _map_label_dynamically(results["label"], results["score"], id2label)
+
+            sentiment, confidence = _calibrate_policy_sentiment(cleaned, raw_sentiment, raw_conf)
+
             return {
                 "sentiment": sentiment,
                 "confidence": round(float(confidence), 4),

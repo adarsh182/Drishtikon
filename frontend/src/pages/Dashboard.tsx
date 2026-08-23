@@ -323,11 +323,15 @@ export default function Dashboard() {
 
         {/* Feedback by Policy Section */}
         <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-100 pb-3">
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Feedback Distribution by Section
             </h3>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Stacked Breakdown</span>
+            <div className="flex items-center gap-3 text-[10px] font-bold">
+              <span className="flex items-center gap-1 text-emerald-600"><span className="w-2 h-2 rounded-full bg-emerald-500"/> Positive</span>
+              <span className="flex items-center gap-1 text-slate-500"><span className="w-2 h-2 rounded-full bg-slate-400"/> Neutral</span>
+              <span className="flex items-center gap-1 text-rose-600"><span className="w-2 h-2 rounded-full bg-rose-500"/> Negative</span>
+            </div>
           </div>
           <div className="h-[260px] w-full min-w-0 overflow-hidden">
             <BarChart className="h-full !aspect-auto overflow-hidden" data={data.sections.slice(0, 6)} xDataKey="section" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }} stacked>
