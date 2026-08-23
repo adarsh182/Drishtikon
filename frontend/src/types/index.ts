@@ -35,6 +35,7 @@ export interface Comment {
   aspect?: string;
   aspect_confidence?: number;
   argument_evidence?: string;
+  english_translation?: string;
 }
 
 export interface SimilarComment {
@@ -46,6 +47,7 @@ export interface SimilarComment {
   issue?: string;
   detected_language?: string;
   stakeholder_type?: string;
+  english_translation?: string;
 }
 
 export interface DuplicateGroup {

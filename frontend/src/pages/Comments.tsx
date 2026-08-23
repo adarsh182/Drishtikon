@@ -491,6 +491,18 @@ export default function Comments() {
                 </blockquote>
               </div>
 
+              {/* English Translation (if Indic text) */}
+              {selectedComment.english_translation && selectedComment.detected_language !== 'en' && (
+                <div className="bg-blue-50/70 border border-blue-200/80 rounded p-3 space-y-1">
+                  <span className="text-[10px] font-semibold uppercase text-blue-900 tracking-wider block">
+                    English Translation
+                  </span>
+                  <p className="text-xs text-blue-950 font-serif italic leading-relaxed">
+                    "{selectedComment.english_translation}"
+                  </p>
+                </div>
+              )}
+
               {/* Salient Clause / Argument Evidence */}
               {selectedComment.argument_evidence && (
                 <div className="bg-amber-50/70 border border-amber-200/80 rounded p-3 space-y-1">

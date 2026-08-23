@@ -18,7 +18,7 @@ echo   Frontend App: http://localhost:5173
 echo ================================================================================
 
 REM 1. Start Backend in a dedicated window
-start "Drishtikon Backend API" cmd /k "cd /d "%~dp0backend" && venv\Scripts\uvicorn app.main:app --port 8000"
+start "Drishtikon Backend API" cmd /k "cd /d "%~dp0backend" && venv\Scripts\python -m uvicorn app.main:app --port 8000"
 
 REM Wait 3 seconds for backend initialization
 timeout /t 3 /nobreak >nul

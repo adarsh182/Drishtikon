@@ -64,6 +64,7 @@ class CommentOut(BaseModel):
     aspect: str | None = None
     aspect_confidence: float | None = None
     argument_evidence: str | None = None
+    english_translation: str | None = None
 
 
 class SimilarCommentOut(BaseModel):

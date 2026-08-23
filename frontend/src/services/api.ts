@@ -70,6 +70,10 @@ export async function getConsultation(id: number): Promise<Consultation> {
   return data;
 }
 
+export async function deleteConsultation(id: number): Promise<{ success: boolean; message: string }> {
+  const { data } = await api.delete(`/consultations/${id}`);
+  return data;
+}
 export async function getVersions(id: number): Promise<Version[]> {
   const { data } = await api.get(`/consultations/${id}/versions`);
   return data;

@@ -33,6 +33,16 @@ def analyze_comment_text(text: str) -> dict[str, Any]:
         # 5. Argument Evidence Extraction
         argument_evidence = extract_argument_evidence(text, aspect)
 
+        # 6. Optional English Translation for Indic Text
+        english_trans = None
+        lang = sentiment_res.get("detected_language", "unknown")
+        if lang not in ("en", "unknown") and len(text.strip()) > 5:
+            try:
+                from deep_translator import GoogleTranslator
+                english_trans = GoogleTranslator(source="auto", target="en").translate(text[:500])
+            except Exception:
+                english_trans = None
+
         return {
             "sentiment": sentiment_res.get("sentiment", "Neutral"),
             "confidence": sentiment_res.get("confidence", 0.5),
@@ -48,6 +58,7 @@ def analyze_comment_text(text: str) -> dict[str, Any]:
             "aspect": aspect,
             "aspect_confidence": aspect_conf,
             "argument_evidence": argument_evidence,
+            "english_translation": english_trans,
         }
     except Exception as e:
         logger.error(f"Analysis pipeline error on text: {str(e)}")
@@ -116,6 +127,7 @@ def process_and_store_comments(
                         aspect_confidence=result.get("aspect_confidence"),
                         argument_evidence=result.get("argument_evidence"),
                         embedding_model=result.get("embedding_model"),
+                        english_translation=result.get("english_translation"),
                     ))
                 db.flush()
             stored += len(batch_items)
@@ -148,6 +160,7 @@ def process_and_store_comments(
                         aspect_confidence=result.get("aspect_confidence"),
                         argument_evidence=result.get("argument_evidence"),
                         embedding_model=result.get("embedding_model"),
+                        english_translation=result.get("english_translation"),
                     ))
                     db.flush()
                 stored += 1

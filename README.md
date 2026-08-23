@@ -102,13 +102,13 @@ venv\Scripts\activate
 
 :: 2. Install backend dependencies
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 :: 3. Initialize SQLite DB, check/cache AI models, and seed demo dataset
 python scripts\setup_local.py
 
 :: 4. Launch FastAPI server
-uvicorn app.main:app --port 8000
+python -m uvicorn app.main:app --port 8000
 ```
 
 **Terminal 2 — Frontend (React + Vite):**

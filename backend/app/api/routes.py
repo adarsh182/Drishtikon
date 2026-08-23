@@ -6,6 +6,7 @@ from app.config import settings
 from app.database.connection import get_db
 from app.models.comment import Comment, CommentAnalysis
 from app.models.consultation import Consultation, DraftVersion
+from app.models.issue import Issue
 from app.schemas import (
     CommentListResponse,
     CommentOut,
@@ -129,6 +130,24 @@ def get_consultation(consultation_id: int, db: Session = Depends(get_db)):
     )
 
 
+@router.delete("/consultations/{consultation_id}")
+def delete_consultation(consultation_id: int, db: Session = Depends(get_db)):
+    c = db.query(Consultation).filter(Consultation.id == consultation_id).first()
+    if not c:
+        raise HTTPException(status_code=404, detail="Consultation not found")
+
+    # Cascade delete all related comments, analyses, issues, draft versions
+    db.query(CommentAnalysis).filter(
+        CommentAnalysis.comment_id.in_(
+            db.query(Comment.id).filter(Comment.consultation_id == consultation_id)
+        )
+    ).delete(synchronize_session=False)
+    db.query(Comment).filter(Comment.consultation_id == consultation_id).delete()
+    db.query(Issue).filter(Issue.consultation_id == consultation_id).delete()
+    db.query(DraftVersion).filter(DraftVersion.consultation_id == consultation_id).delete()
+    db.delete(c)
+    db.commit()
+    return {"success": True, "message": f"Consultation #{consultation_id} deleted successfully."}
 @router.get("/consultations/{consultation_id}/versions", response_model=list[VersionOut])
 def get_versions(consultation_id: int, db: Session = Depends(get_db)):
     versions = (
@@ -563,6 +582,9 @@ async def upload_comments(
         consultation = db.query(Consultation).filter(Consultation.id == consultation_id).first()
         if not consultation:
             raise HTTPException(status_code=404, detail="Consultation not found")
+        # Update title if user provided a new one
+        if title and title.strip():
+            consultation.title = title.strip()
     else:
         new_title = title.strip() if (title and title.strip()) else f"Uploaded Dataset ({file.filename})"
         consultation = Consultation(
@@ -574,12 +596,14 @@ async def upload_comments(
         db.flush()
 
     if replace and consultation:
+        # Delete existing analyses, comments, and previous issues
         db.query(CommentAnalysis).filter(
             CommentAnalysis.comment_id.in_(
                 db.query(Comment.id).filter(Comment.consultation_id == consultation.id)
             )
         ).delete(synchronize_session=False)
         db.query(Comment).filter(Comment.consultation_id == consultation.id).delete()
+        db.query(Issue).filter(Issue.consultation_id == consultation.id).delete()
         db.commit()
 
     versions = db.query(DraftVersion).filter(DraftVersion.consultation_id == consultation.id).all()
@@ -798,5 +822,6 @@ def _comment_to_out(c: Comment) -> CommentOut:
         aspect=a.aspect if a else None,
         aspect_confidence=a.aspect_confidence if a else None,
         argument_evidence=a.argument_evidence if a else None,
+        english_translation=a.english_translation if a else None,
     )
 

@@ -29,28 +29,45 @@ _HF_TOKEN = os.getenv("HF_TOKEN", "")
 
 SUPPORTED_INDIC_LANGUAGES = {"en", "hi", "mr", "gu", "bn", "ta", "te", "kn", "ml", "pa"}
 
+_INDIC_SCRIPT_REGEX = re.compile(r"[\u0900-\u0D7F]")
+_LATIN_SCRIPT_REGEX = re.compile(r"[a-zA-Z]")
+
 HINGLISH_MARKERS = {
-    "hai", "hain", "nahi", "nahin", "karo", "karna", "thoda", "zyada", "bhi", "liye",
-    "hogi", "hoga", "kaafi", "kuch", "bahut", "accha", "bura", "hum", "aap", "unka",
-    "yeh", "woh", "karne", "wali", "wale", "karein", "chahiye", "gaya", "gayi"
+    "hai", "hain", "ho", "hoon", "hun", "tha", "thi", "the", "hoga", "hogi", "hoge",
+    "karo", "kare", "karein", "karna", "karne", "kar", "diya", "diye", "gaya", "gayi", "gaye",
+    "chahiye", "raha", "rahi", "rahe", "sakta", "sakti", "sakte",
+    "bohot", "bahut", "bht", "accha", "achha", "achi", "achhi", "bura", "buri", "badiya", "badhiya",
+    "zyada", "jyada", "kam", "thoda", "thodi", "kaafi", "kuch", "bhi", "nahi", "nahin", "mat",
+    "aur", "lekin", "par", "magar", "ya", "to", "toh", "se", "ko", "me", "mein", "ke", "ki", "ka",
+    "liye", "baad", "pehle", "sath", "saath", "chiz", "cheez", "baat", "sahi", "galat",
+    "ye", "yeh", "wo", "woh", "hum", "aap", "tum", "mera", "meri", "mere", "tera", "teri", "tere",
+    "uska", "uski", "unka", "unki", "inka", "inki", "is", "us", "in", "un",
+    "kya", "kaun", "kaise", "kyun", "kyon", "kab", "kaha", "kahan"
 }
 
 
 def detect_language(text: str) -> tuple[str, float]:
     """
-    Detect language using statistical n-grams with Hinglish heuristic override.
-    Returns (language_code, confidence).
+    Detect language using statistical n-grams with Hinglish heuristic override
+    and multi-script detection. Returns (language_code, confidence).
     """
     if not text or len(text.strip()) < 3:
         return "unknown", 0.0
 
     cleaned = text.strip()
+    has_indic = bool(_INDIC_SCRIPT_REGEX.search(cleaned))
+    has_latin = bool(_LATIN_SCRIPT_REGEX.search(cleaned))
+
+    # 1. Multi-script code-mixing (e.g. "ye चीज़ bohot achi hai")
+    if has_indic and has_latin:
+        return "mixed", 0.92
+
     words_lower = set(re.findall(r"\b[a-zA-Z]+\b", cleaned.lower()))
 
-    # Check for Hinglish / Code-mixed Latin script with Indic markers
-    hinglish_match_count = len(words_lower.intersection(HINGLISH_MARKERS))
-    if hinglish_match_count >= 2:
-        return "mixed", 0.85
+    # 2. Check for Hinglish / Code-mixed Latin script with Indic markers
+    hinglish_matches = words_lower.intersection(HINGLISH_MARKERS)
+    if len(hinglish_matches) >= 2 or (len(hinglish_matches) >= 1 and len(words_lower) <= 5):
+        return "mixed", 0.88
 
     try:
         from langdetect import detect_langs
@@ -67,6 +84,10 @@ def detect_language(text: str) -> tuple[str, float]:
 
         if lang_code in SUPPORTED_INDIC_LANGUAGES:
             return lang_code, prob
+
+        # Override non-Indic language false positives for Latin-script text with Hinglish markers
+        if hinglish_matches:
+            return "mixed", 0.85
 
         return lang_code, prob
     except Exception as e:

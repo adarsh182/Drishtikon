@@ -17,6 +17,7 @@ NEW_COLUMNS = [
     ("aspect_confidence", "FLOAT"),
     ("argument_evidence", "TEXT"),
     ("embedding_model", "VARCHAR(200)"),
+    ("english_translation", "TEXT"),
 ]
 
 

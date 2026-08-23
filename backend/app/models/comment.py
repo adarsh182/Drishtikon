@@ -44,6 +44,6 @@ class CommentAnalysis(Base):
     aspect_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     argument_evidence: Mapped[str | None] = mapped_column(Text, nullable=True)
     embedding_model: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    english_translation: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     comment: Mapped["Comment"] = relationship(back_populates="analysis")
-

@@ -32,15 +32,22 @@ if errorlevel 1 (
 
 REM 3. Create Python Virtual Environment
 echo [3/5] Setting up Python virtual environment in backend\venv...
-if not exist "backend\venv" (
+if exist "backend\venv\Scripts\python.exe" (
+    backend\venv\Scripts\python -c "import numpy, pydantic_core" >nul 2>&1
+    if errorlevel 1 (
+        echo       Existing environment is incomplete or incompatible. Recreating it...
+        rmdir /s /q "backend\venv"
+    )
+)
+if not exist "backend\venv\Scripts\python.exe" (
     python -m venv backend\venv
 )
 
 REM Install backend dependencies
 echo       Installing backend Python dependencies (PyTorch, Transformers, FastAPI)...
 call backend\venv\Scripts\python -m pip install --upgrade pip --quiet
-call backend\venv\Scripts\pip install -r backend\requirements.txt --quiet
-call backend\venv\Scripts\pip install pytest pytest-asyncio --quiet
+call backend\venv\Scripts\python -m pip install -r backend\requirements.txt --quiet
+call backend\venv\Scripts\python -m pip install pytest pytest-asyncio --quiet
 
 REM 4. Install Frontend Dependencies
 echo [4/5] Installing frontend dependencies...
