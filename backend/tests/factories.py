@@ -122,9 +122,8 @@ def make_issue_data(consultation_id: int = 1, **overrides: Any) -> dict[str, Any
     data = {
         "consultation_id": consultation_id,
         "name": "Compliance Timeline",
-        "category": "Regulatory",
         "description": "Concerns and suggestions regarding the 90-day grace period.",
-        "status": "open",
+        "created_at": datetime.now(timezone.utc),
     }
     data.update(overrides)
     return data
