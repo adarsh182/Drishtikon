@@ -1,6 +1,7 @@
 """FastAPI Application Entry Point & Server Lifecycle Management."""
 
 import logging
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -14,69 +15,20 @@ from app.services.sentiment_service import prewarm_model
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(
-    title="Drishtikon (दृष्टिकोण) · National Policy Consultation Analytics API",
-    version="1.0.0",
-    description="Multilingual citizen feedback analysis platform powered by local Transformer NLP models.",
-)
 
-origins = settings.cors_origin_list
-is_wildcard = "*" in origins or len(origins) == 0
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"] if is_wildcard else origins,
-    allow_credentials=not is_wildcard,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.include_router(router)
-
-
-# --- Global Exception Handlers with Server-Side Traceback Logging ---
-
-@app.exception_handler(ValueError)
-async def value_error_handler(request: Request, exc: ValueError):
-    """Log full traceback server-side and return clean 400 Bad Request to client."""
-    logger.exception(f"Client ValueError on {request.method} {request.url.path}: {exc}")
-    return JSONResponse(
-        status_code=400,
-        content={"detail": str(exc) or "Invalid parameter or value provided in request."},
-    )
-
-
-@app.exception_handler(KeyError)
-async def key_error_handler(request: Request, exc: KeyError):
-    """Log full traceback server-side and return clean 422 Unprocessable Entity."""
-    logger.exception(f"Missing required key on {request.method} {request.url.path}: {exc}")
-    return JSONResponse(
-        status_code=422,
-        content={"detail": f"Missing required parameter or key: {exc}"},
-    )
-
-
-@app.exception_handler(SQLAlchemyError)
-async def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
-    """Log full database traceback server-side and return clean 500 without leaking raw SQL."""
-    logger.exception(f"Database error on {request.method} {request.url.path}: {exc}")
-    return JSONResponse(
-        status_code=500,
-        content={"detail": "A database error occurred while processing the request."},
-    )
-
-
-@app.on_event("startup")
-def startup():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     """
-    Execute fail-fast startup validations:
+    Server lifecycle manager with fail-fast startup validations:
     1. Validate configuration parameters and thresholds.
     2. Initialize database schema.
     3. Pre-warm and verify local ML models if USE_ML_MODEL=True.
+    4. Auto-seed demo dataset if database is empty.
+    5. Print diagnostic startup banner.
     """
     logger.info("Initializing Drishtikon API server...")
 
-    # 1. Validate Configuration
+    # 1. Validate Configuration (Fail fast)
     config_errors = settings.validate_config()
     if config_errors:
         err_msg = "Startup Config Validation Failed:\n  - " + "\n  - ".join(config_errors)
@@ -143,3 +95,60 @@ def startup():
     print("API Health:         http://localhost:8000/health")
     print("Frontend UI:        http://localhost:5173")
     print("=" * 62 + "\n")
+
+    yield
+
+    logger.info("Shutting down Drishtikon API server...")
+
+
+app = FastAPI(
+    title="Drishtikon (दृष्टिकोण) · National Policy Consultation Analytics API",
+    version="1.0.0",
+    description="Multilingual citizen feedback analysis platform powered by local Transformer NLP models.",
+    lifespan=lifespan,
+)
+
+origins = settings.cors_origin_list
+is_wildcard = "*" in origins or len(origins) == 0
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"] if is_wildcard else origins,
+    allow_credentials=not is_wildcard,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(router)
+
+
+# --- Global Exception Handlers with Server-Side Traceback Logging ---
+
+@app.exception_handler(ValueError)
+async def value_error_handler(request: Request, exc: ValueError):
+    """Log full traceback server-side and return clean 400 Bad Request to client."""
+    logger.exception(f"Client ValueError on {request.method} {request.url.path}: {exc}")
+    return JSONResponse(
+        status_code=400,
+        content={"detail": str(exc) or "Invalid parameter or value provided in request."},
+    )
+
+
+@app.exception_handler(KeyError)
+async def key_error_handler(request: Request, exc: KeyError):
+    """Log full traceback server-side and return clean 422 Unprocessable Entity."""
+    logger.exception(f"Missing required key on {request.method} {request.url.path}: {exc}")
+    return JSONResponse(
+        status_code=422,
+        content={"detail": f"Missing required parameter or key: {exc}"},
+    )
+
+
+@app.exception_handler(SQLAlchemyError)
+async def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
+    """Log full database traceback server-side and return clean 500 without leaking raw SQL."""
+    logger.exception(f"Database error on {request.method} {request.url.path}: {exc}")
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "A database error occurred while processing the request."},
+    )

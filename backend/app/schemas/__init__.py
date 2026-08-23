@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class HealthResponse(BaseModel):
@@ -16,25 +16,23 @@ class HealthResponse(BaseModel):
 
 
 class VersionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     version_number: str
     label: str | None = None
     comment_count: int
 
-    class Config:
-        from_attributes = True
-
 
 class ConsultationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     title: str
     description: str | None = None
     status: str
     created_at: datetime | None = None
     versions: list[VersionOut] = []
-
-    class Config:
-        from_attributes = True
 
 
 class ConsultationListItem(BaseModel):

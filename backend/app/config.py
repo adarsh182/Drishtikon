@@ -24,13 +24,15 @@ Architectural Decisions & Rationale:
 """
 
 import logging
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
     """Application settings with fail-fast validation for ML models and thresholds."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "sqlite:///./policylens.db"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://drishtikon-indol.vercel.app"
@@ -52,10 +54,6 @@ class Settings(BaseSettings):
     evolution_emerging_min_growth_pct: float = 100.0
     evolution_persistent_max_change_pct: float = 25.0
     evolution_worsened_min_growth_pct: float = 50.0
-
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
 
     @property
     def cors_origin_list(self) -> list[str]:
