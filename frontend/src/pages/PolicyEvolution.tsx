@@ -15,6 +15,7 @@ import {
   AlertCircle,
   Activity,
   Layers,
+  Filter,
 } from 'lucide-react';
 import { AreaChart, Area } from '../components/charts/area-chart';
 import { BarChart } from '../components/charts/bar-chart';
@@ -64,6 +65,7 @@ export default function PolicyEvolution() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
+  const [selectedSection, setSelectedSection] = useState<string>('ALL');
   const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
 
   const fetchEvolutionData = useCallback(() => {
@@ -120,6 +122,12 @@ export default function PolicyEvolution() {
   }
 
   const versions = data.sentiment_by_version.map((v) => v.version);
+  const availableSections = data.sections || Object.keys(data.sentiment_by_version_and_section || {});
+
+  const activeTrajectory = (selectedSection === 'ALL' || !data.sentiment_by_version_and_section?.[selectedSection])
+    ? data.sentiment_by_version
+    : data.sentiment_by_version_and_section[selectedSection];
+
   const filteredIssues =
     filterStatus === 'ALL'
       ? data.issue_evolution
@@ -132,7 +140,8 @@ export default function PolicyEvolution() {
     }
     return entry;
   });
-  const sentimentChartData = data.sentiment_by_version.map((entry, index) => ({
+
+  const sentimentChartData = activeTrajectory.map((entry, index) => ({
     ...entry,
     date: new Date(index * 86_400_000),
   }));
@@ -144,8 +153,8 @@ export default function PolicyEvolution() {
     WORSENED: data.issue_evolution.filter((i) => i.status === 'WORSENED').length,
   };
 
-  const firstVersion = data.sentiment_by_version[0];
-  const latestVersion = data.sentiment_by_version[data.sentiment_by_version.length - 1];
+  const firstVersion = activeTrajectory[0];
+  const latestVersion = activeTrajectory[activeTrajectory.length - 1];
   const negativeDropPct =
     firstVersion && latestVersion
       ? Math.round(firstVersion.negative_pct - latestVersion.negative_pct)
@@ -192,7 +201,9 @@ export default function PolicyEvolution() {
             <CheckCircle2 size={20} strokeWidth={2.5} />
           </div>
           <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Concern Trajectory</div>
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+              {selectedSection === 'ALL' ? 'Overall Concern Trajectory' : `${selectedSection} Concern Trajectory`}
+            </div>
             <div className="text-lg font-black text-slate-900 tracking-tight leading-tight mb-1.5">
               {negativeDropPct >= 0 ? `${negativeDropPct}% Reduction in Negative Concern` : `${Math.abs(negativeDropPct)}% Increase in Negative Concern`}
             </div>
@@ -236,21 +247,42 @@ export default function PolicyEvolution() {
 
       {/* Visual Analytics Graphs */}
       <div className="grid lg:grid-cols-2 gap-6">
-        {/* Overall Sentiment Trajectory Area Chart */}
+        {/* Overall / Section Sentiment Trajectory Area Chart */}
         <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-slate-100 pb-3">
             <div>
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                Overall Sentiment Trajectory
+                {selectedSection === 'ALL' ? 'Overall Sentiment Trajectory' : `${selectedSection} · Sentiment Trajectory`}
               </h3>
               <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-                Sentiment shift across successive policy drafts
+                {selectedSection === 'ALL' ? 'Sentiment shift across successive policy drafts' : `Progression across drafts specifically for ${selectedSection}`}
               </p>
             </div>
-            <div className="flex items-center gap-1 font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/60 shadow-2xs">
-              {versions.join(' → ')}
-            </div>
+
+            {/* Section Filter Dropdown */}
+            {availableSections.length > 0 && (
+              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 self-start sm:self-auto shadow-2xs">
+                <Filter size={12} className="text-indigo-600" />
+                <label htmlFor="section-select" className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  Section:
+                </label>
+                <select
+                  id="section-select"
+                  value={selectedSection}
+                  onChange={(e) => setSelectedSection(e.target.value)}
+                  className="text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer pr-1"
+                >
+                  <option value="ALL">All Sections (Overall)</option>
+                  {availableSections.map((sec) => (
+                    <option key={sec} value={sec}>
+                      {sec}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
+
           <div className="h-[230px] w-full min-w-0 overflow-hidden">
             <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 20, left: 28 }}>
               <Grid horizontal numTicksRows={5} />
@@ -259,7 +291,7 @@ export default function PolicyEvolution() {
               <Area dataKey="negative_pct" stroke={COLORS.Negative} fill={COLORS.Negative} fillOpacity={0.12} strokeWidth={3} showMarkers fadeEdges={false} />
               <ChartTooltip showDatePill={false} content={({ point }) => (
                 <TooltipContent
-                  title={`Draft Version: ${point.version || 'Version'}`}
+                  title={`Draft ${point.version || 'Version'}${selectedSection !== 'ALL' ? ` · ${selectedSection}` : ''}`}
                   rows={[
                     { label: 'Positive', value: `${point.positive_pct}%`, color: COLORS.Positive },
                     { label: 'Neutral', value: `${point.neutral_pct}%`, color: COLORS.Neutral },
@@ -273,10 +305,10 @@ export default function PolicyEvolution() {
           {/* Draft Versions Milestone Track */}
           <div className="mt-3 pt-3 border-t border-slate-100">
             <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-              Draft Versions Trajectory
+              Draft Versions Trajectory {selectedSection !== 'ALL' && <span className="text-indigo-600">({selectedSection})</span>}
             </div>
             <div className="grid grid-flow-col auto-cols-fr gap-2 items-center">
-              {data.sentiment_by_version.map((v, idx) => (
+              {activeTrajectory.map((v) => (
                 <div
                   key={v.version}
                   className="flex flex-col p-2 rounded-md bg-slate-50/80 border border-slate-200/80 text-center hover:bg-indigo-50/40 hover:border-indigo-200 transition-colors"

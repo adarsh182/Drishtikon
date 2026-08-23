@@ -143,7 +143,53 @@ def get_comparison(db: Session, consultation_id: int) -> dict[str, Any]:
             "neutral_pct": round(neu / total * 100, 1),
         })
 
+    # Section-level sentiment trajectory across draft versions
+    section_rows = (
+        db.query(Comment.section)
+        .filter(Comment.consultation_id == consultation_id, Comment.section.isnot(None))
+        .distinct()
+        .all()
+    )
+    sections = [s[0] for s in section_rows if s[0] and str(s[0]).strip()]
+
+    sentiment_by_version_and_section: dict[str, list[dict[str, Any]]] = {}
+    for sec in sections:
+        sec_version_data = []
+        for v in versions:
+            sec_total = (
+                db.query(func.count(Comment.id))
+                .join(CommentAnalysis, CommentAnalysis.comment_id == Comment.id)
+                .filter(Comment.version_id == v.id, Comment.section == sec)
+                .scalar()
+            ) or 0
+            if sec_total == 0:
+                sec_version_data.append({
+                    "version": v.version_number,
+                    "total": 0,
+                    "positive_pct": 0,
+                    "negative_pct": 0,
+                    "neutral_pct": 0,
+                })
+                continue
+            sec_pos = db.query(func.count(Comment.id)).join(CommentAnalysis).filter(
+                Comment.version_id == v.id, Comment.section == sec, CommentAnalysis.sentiment == "Positive"
+            ).scalar() or 0
+            sec_neg = db.query(func.count(Comment.id)).join(CommentAnalysis).filter(
+                Comment.version_id == v.id, Comment.section == sec, CommentAnalysis.sentiment == "Negative"
+            ).scalar() or 0
+            sec_neu = sec_total - sec_pos - sec_neg
+            sec_version_data.append({
+                "version": v.version_number,
+                "total": sec_total,
+                "positive_pct": round(sec_pos / sec_total * 100, 1),
+                "negative_pct": round(sec_neg / sec_total * 100, 1),
+                "neutral_pct": round(sec_neu / sec_total * 100, 1),
+            })
+        sentiment_by_version_and_section[sec] = sec_version_data
+
     return {
         "sentiment_by_version": sentiment_by_version,
+        "sections": sorted(sections),
+        "sentiment_by_version_and_section": sentiment_by_version_and_section,
         "issue_evolution": get_issue_evolution(db, consultation_id),
     }
