@@ -16,13 +16,21 @@ function generateArcPath(
   cornerRadius: number,
   padAngle: number
 ): string {
-  const generator = arcGenerator<unknown>({
-    innerRadius,
-    outerRadius,
-    cornerRadius,
-    padAngle,
-  });
-  return generator({ startAngle, endAngle } as unknown as null) || "";
+  if (outerRadius <= 0 || isNaN(innerRadius) || isNaN(outerRadius) || isNaN(startAngle) || isNaN(endAngle) || endAngle <= startAngle) {
+    return "M 0 0";
+  }
+  try {
+    const generator = arcGenerator<unknown>({
+      innerRadius: Math.max(0, innerRadius),
+      outerRadius: Math.max(0, outerRadius),
+      cornerRadius: Math.max(0, cornerRadius),
+      padAngle: Math.max(0, padAngle),
+    });
+    const res = generator({ startAngle, endAngle } as unknown as null);
+    return res && typeof res === "string" && res.trim().length > 0 ? res : "M 0 0";
+  } catch {
+    return "M 0 0";
+  }
 }
 
 // Calculate the translation offset for a slice to "pop out" along its radial axis
@@ -116,8 +124,8 @@ function AnimatedSliceTranslate({
 
   const animatedPath = useTransform(mountProgress, (mount) => {
     const currentEndAngle = startAngle + (endAngle - startAngle) * mount;
-    if (currentEndAngle <= startAngle + 0.01) {
-      return "";
+    if (currentEndAngle <= startAngle + 0.001) {
+      return "M 0 0";
     }
     return generateArcPath(
       innerRadius,
@@ -251,8 +259,8 @@ function AnimatedSliceGrow({
     ([mount, currentOuterRadius]) => {
       const currentEndAngle =
         startAngle + (endAngle - startAngle) * (mount as number);
-      if (currentEndAngle <= startAngle + 0.01) {
-        return "";
+      if (currentEndAngle <= startAngle + 0.001) {
+        return "M 0 0";
       }
       return generateArcPath(
         innerRadius,

@@ -238,28 +238,62 @@ export default function PolicyEvolution() {
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Overall Sentiment Trajectory Area Chart */}
         <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-5 border-b border-slate-100 pb-3">
+          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
             <div>
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 Overall Sentiment Trajectory
               </h3>
+              <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+                Sentiment shift across successive policy drafts
+              </p>
             </div>
-            <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 uppercase tracking-widest">
-              {versions.length} Drafts
-            </span>
+            <div className="flex items-center gap-1 font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/60 shadow-2xs">
+              {versions.join(' → ')}
+            </div>
           </div>
-          <div className="h-[260px] w-full min-w-0 overflow-hidden">
+          <div className="h-[230px] w-full min-w-0 overflow-hidden">
             <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 20, left: 28 }}>
               <Grid horizontal numTicksRows={5} />
               <Area dataKey="positive_pct" stroke={COLORS.Positive} fill={COLORS.Positive} fillOpacity={0.14} strokeWidth={3} showMarkers fadeEdges={false} />
               <Area dataKey="neutral_pct" stroke={COLORS.Neutral} fill="transparent" fillOpacity={0} strokeWidth={2} fadeEdges={false} />
               <Area dataKey="negative_pct" stroke={COLORS.Negative} fill={COLORS.Negative} fillOpacity={0.12} strokeWidth={3} showMarkers fadeEdges={false} />
-              <ChartTooltip showDatePill={false} content={({ point }) => <TooltipContent rows={[
-                { label: 'Positive', value: `${point.positive_pct}%`, color: COLORS.Positive },
-                { label: 'Neutral', value: `${point.neutral_pct}%`, color: COLORS.Neutral },
-                { label: 'Negative', value: `${point.negative_pct}%`, color: COLORS.Negative },
-              ]} />} />
+              <ChartTooltip showDatePill={false} content={({ point }) => (
+                <TooltipContent
+                  title={`Draft Version: ${point.version || 'Version'}`}
+                  rows={[
+                    { label: 'Positive', value: `${point.positive_pct}%`, color: COLORS.Positive },
+                    { label: 'Neutral', value: `${point.neutral_pct}%`, color: COLORS.Neutral },
+                    { label: 'Negative', value: `${point.negative_pct}%`, color: COLORS.Negative },
+                  ]}
+                />
+              )} />
             </AreaChart>
+          </div>
+
+          {/* Draft Versions Milestone Track */}
+          <div className="mt-3 pt-3 border-t border-slate-100">
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
+              Draft Versions Trajectory
+            </div>
+            <div className="grid grid-flow-col auto-cols-fr gap-2 items-center">
+              {data.sentiment_by_version.map((v, idx) => (
+                <div
+                  key={v.version}
+                  className="flex flex-col p-2 rounded-md bg-slate-50/80 border border-slate-200/80 text-center hover:bg-indigo-50/40 hover:border-indigo-200 transition-colors"
+                >
+                  <div className="flex items-center justify-center gap-1 mb-1">
+                    <span className="font-mono text-xs font-bold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200 shadow-2xs">
+                      {v.version}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center gap-2 text-[10px] font-bold">
+                    <span className="text-emerald-700">+{v.positive_pct}%</span>
+                    <span className="text-slate-300">·</span>
+                    <span className="text-rose-700">-{v.negative_pct}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

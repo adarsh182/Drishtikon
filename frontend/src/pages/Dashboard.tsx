@@ -60,8 +60,9 @@ export default function Dashboard() {
   }, [selectedConsultationId]);
 
   useEffect(() => {
+    if (contextLoading) return;
     if (!selectedConsultationId) {
-      if (!contextLoading) setLoading(false);
+      setLoading(false);
       return;
     }
     fetchDashboard();
@@ -224,27 +225,48 @@ export default function Dashboard() {
         </div>
 
         {/* Sentiment Trajectory Across Drafts */}
-        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Sentiment Trajectory
-            </h3>
-            <Link to="/evolution" className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-              Policy Evolution <ArrowRight size={14} />
-            </Link>
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  Sentiment Trajectory
+                </h3>
+                <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+                  Across draft versions ({data.sentiment_by_version.map(v => v.version).join(' → ')})
+                </p>
+              </div>
+              <Link to="/evolution" className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                Evolution <ArrowRight size={14} />
+              </Link>
+            </div>
+            <div className="h-[210px] w-full min-w-0 overflow-hidden">
+              <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 20, left: 28 }}>
+                <Grid horizontal numTicksRows={5} />
+                <Area dataKey="positive_pct" stroke={COLORS.Positive} fill={COLORS.Positive} fillOpacity={0.14} strokeWidth={3} showMarkers fadeEdges={false} />
+                <Area dataKey="neutral_pct" stroke={COLORS.Neutral} fill="transparent" fillOpacity={0} strokeWidth={2} fadeEdges={false} />
+                <Area dataKey="negative_pct" stroke={COLORS.Negative} fill={COLORS.Negative} fillOpacity={0.12} strokeWidth={3} showMarkers fadeEdges={false} />
+                <ChartTooltip showDatePill={false} content={({ point }) => (
+                  <TooltipContent
+                    title={`Draft Version: ${point.version || 'Version'}`}
+                    rows={[
+                      { label: 'Positive', value: `${point.positive_pct}%`, color: COLORS.Positive },
+                      { label: 'Neutral', value: `${point.neutral_pct}%`, color: COLORS.Neutral },
+                      { label: 'Negative', value: `${point.negative_pct}%`, color: COLORS.Negative },
+                    ]}
+                  />
+                )} />
+              </AreaChart>
+            </div>
           </div>
-          <div className="h-[240px] w-full min-w-0 overflow-hidden">
-            <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 20, left: 28 }}>
-              <Grid horizontal numTicksRows={5} />
-              <Area dataKey="positive_pct" stroke={COLORS.Positive} fill={COLORS.Positive} fillOpacity={0.14} strokeWidth={3} showMarkers fadeEdges={false} />
-              <Area dataKey="neutral_pct" stroke={COLORS.Neutral} fill="transparent" fillOpacity={0} strokeWidth={2} fadeEdges={false} />
-              <Area dataKey="negative_pct" stroke={COLORS.Negative} fill={COLORS.Negative} fillOpacity={0.12} strokeWidth={3} showMarkers fadeEdges={false} />
-              <ChartTooltip showDatePill={false} content={({ point }) => <TooltipContent rows={[
-                { label: 'Positive', value: `${point.positive_pct}%`, color: COLORS.Positive },
-                { label: 'Neutral', value: `${point.neutral_pct}%`, color: COLORS.Neutral },
-                { label: 'Negative', value: `${point.negative_pct}%`, color: COLORS.Negative },
-              ]} />} />
-            </AreaChart>
+
+          {/* Clean Draft Version Axis Labels */}
+          <div className="mt-1 pt-2 border-t border-slate-100 flex items-center justify-between px-7 text-xs font-mono font-bold text-slate-700">
+            {data.sentiment_by_version.map((v) => (
+              <span key={v.version} className="bg-slate-100/90 text-slate-800 px-3 py-1 rounded-md border border-slate-200 shadow-2xs">
+                {v.version}
+              </span>
+            ))}
           </div>
         </div>
       </div>
