@@ -1,5 +1,5 @@
 ---
-description: Drishtikon overview, hackathon problem statement, stack conventions, architecture, and commands
+description: Drishtikon overview, hackathon problem statement, stack conventions, architecture, decisions, and commands
 activation: always_on
 alwaysApply: true
 ---
@@ -17,22 +17,22 @@ alwaysApply: true
 
 ---
 
-## 2. Core Architectural & Domain Decisions
+## 2. Core Architectural & Domain Decisions (Non-Derivable from Code Alone)
 
-These decisions are foundational to the project's design and cannot be deduced from source code alone:
+These strategic decisions are foundational to Drishtikon's design and cannot be derived from source code inspection alone:
 
 ### Multilingual Sentiment Model Choice
-- The sentiment model is explicitly configured to `cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual` (multilingual RoBERTa), **not** an English-only sentiment model (such as `twitter-roberta-base-sentiment-latest`).
-- **Rationale**: Real eConsultation feedback submitted to MCA contains Hindi, Hinglish, and regional Indian languages. An English-only model or rule-based heuristic silently fails on non-English text and misclassifies comments as `Neutral`.
+- The sentiment model is deliberately chosen as `cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual` (multilingual RoBERTa), **not** an English-only sentiment model (such as `twitter-roberta-base-sentiment-latest` or VADER/DistilBERT).
+- **Rationale**: Real eConsultation comments submitted to MCA arrive in Hindi, Hinglish, and other regional Indian languages (Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi). An English-only model or heuristic silently misreads non-English comments as `Neutral`.
 
 ### Local ML Inference Priority (`USE_ML_MODEL=true`)
-- Sentiment inference is designed to run locally in-process via Hugging Face `transformers` and `torch` when `USE_ML_MODEL=true` (using `requirements-local.txt`).
-- **Rationale**: Running locally removes any external network dependency, latency penalty, API rate limits, or potential service downtime during live hackathon evaluation and demos.
+- Sentiment inference is designed to run locally in-process via Hugging Face `transformers` and PyTorch (`torch`) when `USE_ML_MODEL=true` (using `requirements-local.txt` or standard local setup).
+- **Rationale**: Running inference locally removes all external network dependencies, latency bottlenecks, API rate limits, and cloud downtime risks during live hackathon evaluation and demos.
 
 ### Competitive & Reference Baseline: "Avalokan"
 - **Reference Paper**: "Avalokan" (published in IJERT, April 2026, by CBIT Hyderabad).
 - **Avalokan Architecture**: DistilBERT for sentiment analysis + SentenceBERT for comment deduplication + version-wise trend tracking, built on a React / Flask / MongoDB stack.
-- **Drishtikon Differentiator**: Multilingual RoBERTa support for Indian languages/Hinglish, automated schema/alias detection for flexible CSV ingestion, mathematical priority scoring (0–100) with evidence sufficiency indicators, verbatim comment-to-issue traceability, and policy evolution trajectory tracking (Improved, Persistent, Emerging, Worsening, Volatile) across draft iterations (v1 → v2 → v3).
+- **Drishtikon Differentiator**: Multilingual RoBERTa support for Indian languages & Hinglish, automated schema/alias detection for flexible CSV ingestion, mathematical priority scoring (0–100) with evidence sufficiency indicators, verbatim comment-to-issue traceability, and policy evolution trajectory tracking (`Improved`, `Persistent`, `Emerging`, `Worsening`, `Volatile`) across draft iterations (`v1` → `v2` → `v3`).
 
 ---
 
@@ -40,19 +40,19 @@ These decisions are foundational to the project's design and cannot be deduced f
 
 | Layer | Technologies & Libraries |
 | :--- | :--- |
-| **Backend** | Python 3.11+, FastAPI, SQLAlchemy 2.0 (Mapped ORM), Pydantic v2, Pydantic-Settings, Uvicorn, Pandas, HTTPX |
-| **NLP & AI** | Hugging Face Transformers (`cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual`), PyTorch, Keyword Fallback |
+| **Backend** | Python 3.11+, FastAPI (lifespan lifecycle), SQLAlchemy 2.0 (Mapped ORM), Pydantic v2, Pydantic-Settings, Uvicorn, Pandas, HTTPX |
+| **NLP & AI** | Hugging Face Transformers (`cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual`), `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`), PyTorch, Langdetect, Regex Hinglish heuristic |
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4 (`@tailwindcss/vite`), React Router DOM v7, Recharts, Lucide React, Axios |
 | **Database** | SQLite (`sqlite:///./policylens.db`) for local development; PostgreSQL / Supabase for production |
 | **Deployment** | Vercel (Frontend), Render (`render.yaml`, Python web service) (Backend), Supabase (Database) |
 
-### Analysis Pipeline Flow
-1. **Multipart CSV Ingestion**: Flexible column aliasing (`text`, `comment`, `feedback`, `stakeholder`, `version`, `section`, `clause`, etc.).
-2. **Row Validation & Sanitization**: Strips malformed rows without failing the entire batch upload.
-3. **Sentiment Analysis**: Multilingual transformer pipeline (or API/keyword fallback) yielding polarity and confidence score.
-4. **Issue Detection**: Rule/taxonomy-based classification tagging comments to policy issue categories.
-5. **Database Transaction Batching**: Nested transaction commits with row-by-row fallback resilience.
-6. **Metrics & Evolution Aggregation**: Computes issue priority scores (0–100) and draft version trajectories (`v1` → `v2` → `v3`).
+### Core Services Flow
+1. **Multipart CSV Ingestion** (`app/utils/csv_parser.py`): Robust multi-encoding support (UTF-8, Latin-1, CP1252) with flexible column aliasing (`text`, `comment`, `feedback`, `stakeholder`, `version`, `section`, `clause`).
+2. **Analysis Pipeline** (`app/services/analysis_pipeline.py`): Coordinates sanitization, sentiment scoring, issue classification, and database batching with nested transaction isolation and row-level fallback resilience.
+3. **Sentiment Analysis** (`app/services/sentiment_service.py`): Multilingual XLM-RoBERTa pipeline with Hinglish language detection, remote HF inference API routing, and keyword fallback.
+4. **Issue Extraction** (`app/services/issue_service.py`): Keyword/taxonomy matching to associate comments with policy domains and sub-issues.
+5. **Policy Evolution Trajectory** (`app/services/evolution_service.py`): Tracks sentiment shifts across draft versions (`v1` → `v2` → `v3`), categorizing issues into `Improved`, `Persistent`, `Emerging`, `Worsening`, or `Volatile`.
+6. **Dashboard & Evidence Intelligence** (`app/services/dashboard_service.py` & `app/services/evidence_service.py`): Computes priority scores (0–100) and serves verbatim comment citations.
 
 ---
 
@@ -73,14 +73,17 @@ These decisions are foundational to the project's design and cannot be deduced f
 │   │   │   ├── issue_service.py      # Issue taxonomy and classification
 │   │   │   ├── evolution_service.py  # Cross-version policy trajectory tracking
 │   │   │   ├── dashboard_service.py  # Analytics, aggregations, and priority scoring
+│   │   │   ├── embedding_service.py  # Semantic vector embedding service
 │   │   │   └── evidence_service.py   # Verbatim comment retrieval & citations
 │   │   └── utils/csv_parser.py    # CSV encoding & alias detection
-│   ├── scripts/seed_demo.py       # Automated demo dataset seed script
+│   ├── scripts/
+│   │   ├── seed_demo.py           # Automated demo dataset seed script
+│   │   └── setup_local.py         # Local environment setup and cache warmer
 │   ├── static/                    # Demo consultation datasets (mca_econsultation_demo.csv)
-│   ├── Dockerfile                 # Container definition for backend
-│   ├── requirements.txt           # Lightweight production dependencies (Render)
+│   ├── tests/                     # Pytest suite (factories, route tests, service tests)
+│   ├── requirements.txt           # Python dependencies
 │   ├── requirements-local.txt     # Local ML dependencies (includes transformers & torch)
-│   └── test_sentiment.py          # Standalone sentiment pipeline verification script
+│   └── Dockerfile                 # Container definition for backend
 ├── frontend/
 │   ├── src/
 │   │   ├── components/            # Reusable UI components (Layout, ErrorState, LoadingState)
@@ -92,8 +95,11 @@ These decisions are foundational to the project's design and cannot be deduced f
 │   ├── package.json
 │   ├── vite.config.ts
 │   └── vercel.json
-├── .env.example                   # Baseline environment variable templates
-├── .pylintrc                      # Python linting configuration with backend path hook
+├── .agents/rules/                 # Antigravity workspace rules
+│   ├── drishtikon-overview.md     # Always-on project overview
+│   └── sentiment-pipeline-gotchas.md # Sentiment service constraints and gotchas
+├── setup.sh / setup.bat           # Cross-platform automated setup scripts
+├── start.sh / start.bat           # Cross-platform application launch scripts
 ├── render.yaml                    # Render blueprint for backend deployment
 └── README.md                      # Platform documentation and developer guide
 ```
@@ -102,25 +108,32 @@ These decisions are foundational to the project's design and cannot be deduced f
 
 ## 5. Development, Testing, and Deployment Commands
 
+### Automated Setup & Startup
+```bash
+# Automated local setup (checks Python/Node, installs dependencies, initializes DB, pre-warms models)
+./setup.sh        # macOS / Linux
+setup.bat         # Windows
+
+# Start both backend and frontend concurrently
+./start.sh        # macOS / Linux
+start.bat         # Windows
+```
+
 ### Backend Commands
 ```bash
-# Setup virtual environment
 cd backend
-python -m venv venv
 source venv/bin/activate
 
 # Install dependencies
-pip install -r requirements.txt          # Lightweight production/API mode
-# OR for local ML model execution:
-pip install -r requirements-local.txt    # Includes transformers and torch
+pip install -r requirements.txt
 
-# Run FastAPI backend with hot reload
+# Run FastAPI backend with hot reload (runs at http://localhost:8000)
 uvicorn app.main:app --reload --port 8000
 
-# Run sentiment analysis test script
-python test_sentiment.py
+# Run backend unit and integration tests
+pytest
 
-# Seed demo dataset manually (if not auto-seeded on startup)
+# Seed demo dataset manually
 python -m scripts.seed_demo
 ```
 
@@ -141,9 +154,9 @@ npm run build
 npm run lint
 ```
 
-### Environment Variables
-- `DATABASE_URL`: PostgreSQL connection string (or defaults to local SQLite).
-- `CORS_ORIGINS`: Comma-separated allowed origins (e.g., `http://localhost:5173,https://drishtikon-indol.vercel.app`).
-- `USE_ML_MODEL`: `true` to run local Hugging Face Transformers pipeline; `false` to fallback to API/rules.
-- `HF_TOKEN`: Hugging Face User Access Token (required for router inference API).
-- `VITE_API_URL`: Backend URL for frontend client (e.g., `http://localhost:8000`).
+### Key Environment Variables
+- `DATABASE_URL`: Database connection URL (defaults to `sqlite:///./policylens.db` locally).
+- `USE_ML_MODEL`: `true` to run local Hugging Face Transformers pipeline; `false` for remote API / keyword fallback.
+- `HF_TOKEN`: Hugging Face User Access Token (required for router inference API calls).
+- `CORS_ORIGINS`: Comma-separated allowed origins (e.g. `http://localhost:5173,https://drishtikon-indol.vercel.app`).
+- `VITE_API_URL`: Backend URL for frontend client (e.g. `http://localhost:8000`).

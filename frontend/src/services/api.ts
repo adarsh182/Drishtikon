@@ -84,8 +84,18 @@ export async function getDashboard(id: number): Promise<DashboardData> {
   return data;
 }
 
-export async function getComments(params: Record<string, string | number>): Promise<{ total: number; items: Comment[]; page: number; page_size: number }> {
-  const { data } = await api.get('/comments', { params });
+export async function getComments(
+  consultationId: number,
+  params?: any
+): Promise<{ items: Comment[]; total: number; page: number; size: number }> {
+  const { data } = await api.get(`/comments`, {
+    params: { consultation_id: consultationId, ...params },
+  });
+  return data;
+}
+
+export async function translateComment(commentId: number): Promise<{ translation: string }> {
+  const { data } = await api.post(`/comments/${commentId}/translate`);
   return data;
 }
 

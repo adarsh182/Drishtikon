@@ -27,10 +27,20 @@ _model_name = settings.sentiment_model
 _HF_API_URL = f"https://api-inference.huggingface.co/models/{_model_name}"
 _HF_TOKEN = os.getenv("HF_TOKEN", "")
 
-SUPPORTED_INDIC_LANGUAGES = {"en", "hi", "mr", "gu", "bn", "ta", "te", "kn", "ml", "pa"}
+SUPPORTED_INDIC_LANGUAGES = {"en", "hi", "mr", "gu", "bn", "ta", "te", "kn", "ml", "pa", "hinglish", "mixed"}
 
-_INDIC_SCRIPT_REGEX = re.compile(r"[\u0900-\u0D7F]")
-_LATIN_SCRIPT_REGEX = re.compile(r"[a-zA-Z]")
+# Unicode ranges for individual Indian scripts
+SCRIPT_REGEXES = {
+    "devanagari": re.compile(r"[\u0900-\u097F]"),  # Hindi, Marathi
+    "bengali": re.compile(r"[\u0980-\u09FF]"),     # Bengali, Assamese
+    "gurmukhi": re.compile(r"[\u0A00-\u0A7F]"),    # Punjabi
+    "gujarati": re.compile(r"[\u0A80-\u0AFF]"),    # Gujarati
+    "tamil": re.compile(r"[\u0B80-\u0BFF]"),       # Tamil
+    "telugu": re.compile(r"[\u0C00-\u0C7F]"),      # Telugu
+    "kannada": re.compile(r"[\u0C80-\u0CFF]"),     # Kannada
+    "malayalam": re.compile(r"[\u0D00-\u0D7F]"),   # Malayalam
+    "latin": re.compile(r"[a-zA-Z]"),              # English / Romanized
+}
 
 UNAMBIGUOUS_HINGLISH_MARKERS = {
     "hai", "hain", "hoon", "hun", "tha", "thi", "hoga", "hogi", "hoge",
@@ -52,35 +62,53 @@ SECONDARY_HINGLISH_MARKERS = {
 
 def detect_language(text: str) -> tuple[str, float]:
     """
-    Detect language using statistical n-grams with Hinglish heuristic override
-    and multi-script detection. Returns (language_code, confidence).
+    Detect language distinguishing between:
+    - 'hinglish': Specifically Hindi-English code-mixing (Romanized Hindi or Latin + Devanagari)
+    - 'mixed': Multi-lingual blending containing MORE THAN 2 distinct languages (e.g. EN + HI + TA)
+    - Native ISO codes ('en', 'hi', 'ta', 'mr', 'gu', etc.): Single dominant language.
     """
     if not text or len(text.strip()) < 3:
         return "unknown", 0.0
 
     cleaned = text.strip()
-    has_indic = bool(_INDIC_SCRIPT_REGEX.search(cleaned))
-    has_latin = bool(_LATIN_SCRIPT_REGEX.search(cleaned))
 
-    # 1. Multi-script code-mixing (e.g. "ye चीज़ bohot achi hai")
-    if has_indic and has_latin:
-        return "mixed", 0.92
+    # 1. Identify all distinct script families present
+    scripts_present = {name for name, rgx in SCRIPT_REGEXES.items() if rgx.search(cleaned)}
 
+    # 2. Check for Hinglish vocabulary markers in Latin script
     words_lower = set(re.findall(r"\b[a-zA-Z]+\b", cleaned.lower()))
-
-    # 2. Check for Hinglish / Code-mixed Latin script with unambiguous Indic markers
     primary_matches = words_lower.intersection(UNAMBIGUOUS_HINGLISH_MARKERS)
     secondary_matches = words_lower.intersection(SECONDARY_HINGLISH_MARKERS)
+    has_hinglish_markers = len(primary_matches) >= 1 and (
+        len(primary_matches) + len(secondary_matches) >= 2 or len(words_lower) <= 5
+    )
 
-    if len(primary_matches) >= 1 and (len(primary_matches) + len(secondary_matches) >= 2 or len(words_lower) <= 5):
-        return "mixed", 0.88
-
+    # 3. Detect multi-language probabilities using statistical n-grams
+    predicted_languages = []
     try:
         from langdetect import detect_langs
         predictions = detect_langs(cleaned)
-        if not predictions:
-            return "unknown", 0.0
+        # Filter predictions with meaningful probability (> 0.15)
+        predicted_languages = [p.lang.lower() for p in predictions if p.prob >= 0.15]
+    except Exception as e:
+        logger.debug(f"langdetect error: {e}")
+        predictions = []
 
+    # 4. RULE: More than 2 languages -> 'mixed'
+    # Checked via 3+ scripts (e.g., Latin + Devanagari + Tamil) or 3+ predicted languages
+    if len(scripts_present) >= 3 or len(predicted_languages) >= 3:
+        return "mixed", 0.94
+
+    # 5. RULE: Hindi + English dual mixing -> 'hinglish'
+    # Checked via Hinglish vocabulary or Latin + Devanagari combination
+    if has_hinglish_markers:
+        return "hinglish", 0.90
+
+    if "latin" in scripts_present and "devanagari" in scripts_present and len(scripts_present) == 2:
+        return "hinglish", 0.92
+
+    # 6. Single dominant language evaluation
+    if predictions:
         top_pred = predictions[0]
         lang_code = top_pred.lang.lower()
         prob = round(float(top_pred.prob), 4)
@@ -91,14 +119,13 @@ def detect_language(text: str) -> tuple[str, float]:
         if lang_code in SUPPORTED_INDIC_LANGUAGES:
             return lang_code, prob
 
-        # Override non-Indic language false positives for Latin-script text with Hinglish markers
+        # Override false positive non-Indic classifications for text with Hinglish words
         if primary_matches:
-            return "mixed", 0.85
+            return "hinglish", 0.85
 
         return lang_code, prob
-    except Exception as e:
-        logger.debug(f"Language detection exception: {e}")
-        return "unknown", 0.0
+
+    return "unknown", 0.0
 
 
 def _load_pipeline() -> Any | None:

@@ -1,18 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  Line,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-  CartesianGrid,
-} from 'recharts';
 import { useConsultation } from '../context/ConsultationContext';
 import { getComparison } from '../services/api';
 import type { ComparisonData } from '../types';
@@ -27,15 +14,22 @@ import {
   CheckCircle2,
   AlertCircle,
   Activity,
+  Layers,
 } from 'lucide-react';
+import { AreaChart, Area } from '../components/charts/area-chart';
+import { BarChart } from '../components/charts/bar-chart';
+import { Bar } from '../components/charts/bar';
+import { Grid } from '../components/charts/grid';
+import { BarXAxis } from '../components/charts/bar-x-axis';
+import { ChartTooltip, TooltipContent } from '../components/charts/tooltip';
 
 const COLORS = {
-  Positive: '#059669', // emerald
-  Negative: '#e11d48', // rose
-  Neutral: '#64748b',  // slate
+  Positive: '#10b981', // emerald-500
+  Negative: '#f43f5e', // rose-500
+  Neutral: '#94a3b8',  // slate-400
 };
 
-const VERSION_BAR_COLORS = ['#334155', '#475569', '#3b82f6', '#10b981'];
+const VERSION_BAR_COLORS = ['#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e'];
 
 function getEvolutionExplanation(
   status: string,
@@ -63,35 +57,6 @@ function getEvolutionExplanation(
   }
   return `Concern persisted at a steady level across draft iterations (${lastNeg}% negative in ${lastV}).`;
 }
-
-const CustomChartTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-slate-900 text-white text-xs p-2.5 rounded shadow-xl border border-slate-700">
-        <p className="font-semibold text-slate-200 mb-1.5 border-b border-slate-800 pb-1">{label}</p>
-        <div className="space-y-1">
-          {payload.map((entry: any, index: number) => (
-            <div key={`item-${index}`} className="flex items-center justify-between gap-4 text-[11px]">
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: entry.color || entry.fill || entry.stroke }}
-                />
-                <span className="text-slate-300">{entry.name}</span>
-              </span>
-              <span className="font-mono font-medium text-white">
-                {typeof entry.value === 'number' && (entry.name.includes('%') || entry.dataKey?.includes('pct'))
-                  ? `${entry.value}%`
-                  : entry.value}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-  return null;
-};
 
 export default function PolicyEvolution() {
   const { selectedConsultationId, selectedConsultation, loading: contextLoading } = useConsultation();
@@ -136,16 +101,19 @@ export default function PolicyEvolution() {
   if (error) return <ErrorState message={error} onRetry={fetchEvolutionData} />;
   if (!selectedConsultationId || !data) {
     return (
-      <div className="bg-white rounded border border-slate-200 p-8 text-center max-w-md mx-auto mt-12">
-        <h2 className="text-sm font-semibold text-slate-800">No Consultation Selected</h2>
-        <p className="text-xs text-slate-500 mt-1 mb-4">
+      <div className="bg-white rounded-lg border border-slate-200 p-10 text-center max-w-md mx-auto mt-16 shadow-sm animate-in fade-in zoom-in-95">
+        <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100">
+          <Layers className="text-slate-400" size={32} />
+        </div>
+        <h2 className="text-lg font-bold text-slate-900 tracking-tight">No Consultation Selected</h2>
+        <p className="text-sm font-medium text-slate-500 mt-2 mb-6 leading-relaxed">
           Please select or upload a consultation to view policy evolution analysis.
         </p>
         <Link
           to="/upload"
-          className="inline-block bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3.5 py-2 rounded transition-colors"
+          className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
         >
-          Upload Consultation CSV
+          Upload Consultation CSV <ArrowRight size={16} />
         </Link>
       </div>
     );
@@ -164,6 +132,10 @@ export default function PolicyEvolution() {
     }
     return entry;
   });
+  const sentimentChartData = data.sentiment_by_version.map((entry, index) => ({
+    ...entry,
+    date: new Date(index * 86_400_000),
+  }));
 
   const countByStatus = {
     IMPROVED: data.issue_evolution.filter((i) => i.status === 'IMPROVED').length,
@@ -172,7 +144,6 @@ export default function PolicyEvolution() {
     WORSENED: data.issue_evolution.filter((i) => i.status === 'WORSENED').length,
   };
 
-  // Trajectory Summary Calculations
   const firstVersion = data.sentiment_by_version[0];
   const latestVersion = data.sentiment_by_version[data.sentiment_by_version.length - 1];
   const negativeDropPct =
@@ -181,204 +152,167 @@ export default function PolicyEvolution() {
       : 0;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto px-2 sm:px-4 animate-in slide-in-from-bottom-2 fade-in duration-300">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-slate-200 bg-transparent">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900">Policy Evolution</h2>
-            <span className="text-xs font-medium text-slate-500 font-mono">
-              ({versions.join(' → ')})
+          <div className="flex items-center gap-3">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Policy Evolution</h2>
+            <span className="px-2 py-1 text-xs font-bold text-indigo-700 bg-indigo-50 rounded border border-indigo-200/50 font-mono tracking-wider">
+              {versions.join(' → ')}
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-sm font-medium text-slate-500 mt-2 max-w-2xl leading-relaxed">
             Comparative analysis of stakeholder concerns across successive policy drafts for{' '}
-            <strong className="font-medium text-slate-700">{selectedConsultation?.title || `Consultation #${selectedConsultationId}`}</strong>
+            <strong className="font-bold text-slate-800">{selectedConsultation?.title || `Consultation #${selectedConsultationId}`}</strong>
           </p>
         </div>
 
         {/* Status Counts Summary */}
         <div className="flex items-center gap-2 text-xs flex-wrap">
-          <span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">
+          <span className="px-2.5 py-1.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shadow-sm">
             {countByStatus.IMPROVED} Improved
           </span>
-          <span className="px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+          <span className="px-2.5 py-1.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-bold shadow-sm">
             {countByStatus.PERSISTENT} Persistent
           </span>
-          <span className="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-medium">
+          <span className="px-2.5 py-1.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-bold shadow-sm">
             {countByStatus.EMERGING} Emerging
           </span>
-          <span className="px-2.5 py-1 rounded bg-rose-50 text-rose-800 border border-rose-200 font-medium">
+          <span className="px-2.5 py-1.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold shadow-sm">
             {countByStatus.WORSENED} Worsened
           </span>
         </div>
       </div>
 
       {/* Trajectory Insights Overview Banner */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded p-3.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
-            <CheckCircle2 size={18} />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="bg-white border border-slate-200 rounded-lg p-5 flex items-start gap-4 shadow-sm hover:border-emerald-300 transition-colors">
+          <div className="w-10 h-10 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+            <CheckCircle2 size={20} strokeWidth={2.5} />
           </div>
           <div>
-            <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Concern Trajectory</div>
-            <div className="text-sm font-semibold text-slate-900">
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Concern Trajectory</div>
+            <div className="text-lg font-black text-slate-900 tracking-tight leading-tight mb-1.5">
               {negativeDropPct >= 0 ? `${negativeDropPct}% Reduction in Negative Concern` : `${Math.abs(negativeDropPct)}% Increase in Negative Concern`}
             </div>
-            <div className="text-[11px] text-slate-500 font-mono">
-              {firstVersion?.version} ({firstVersion?.negative_pct}% neg) → {latestVersion?.version} ({latestVersion?.negative_pct}% neg)
+            <div className="text-xs text-slate-500 font-mono font-bold">
+              {firstVersion?.version} <span className="text-slate-400 font-sans font-medium">({firstVersion?.negative_pct}% neg)</span> → {latestVersion?.version} <span className="text-slate-400 font-sans font-medium">({latestVersion?.negative_pct}% neg)</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-indigo-50 text-indigo-700 flex items-center justify-center flex-shrink-0">
-            <Activity size={18} />
+        <div className="bg-white border border-slate-200 rounded-lg p-5 flex items-start gap-4 shadow-sm hover:border-indigo-300 transition-colors">
+          <div className="w-10 h-10 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+            <Activity size={20} strokeWidth={2.5} />
           </div>
           <div>
-            <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Draft Iterations</div>
-            <div className="text-sm font-semibold text-slate-900">{versions.length} Sequential Drafts Evaluated</div>
-            <div className="text-[11px] text-slate-500 font-mono">{versions.join(' ➔ ')}</div>
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Draft Iterations</div>
+            <div className="text-lg font-black text-slate-900 tracking-tight leading-tight mb-1.5">{versions.length} Sequential Drafts Evaluated</div>
+            <div className="text-xs text-slate-500 font-mono font-bold flex flex-wrap gap-1 items-center">
+              {versions.map((v, i) => (
+                <span key={v} className="flex items-center">
+                  <span className="bg-slate-100 px-1.5 rounded">{v}</span>
+                  {i < versions.length - 1 && <ArrowRight size={10} className="mx-1 text-slate-300" />}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0">
-            <AlertCircle size={18} />
+        <div className="bg-white border border-slate-200 rounded-lg p-5 flex items-start gap-4 shadow-sm hover:border-amber-300 transition-colors">
+          <div className="w-10 h-10 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <AlertCircle size={20} strokeWidth={2.5} />
           </div>
           <div>
-            <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Resolution Status</div>
-            <div className="text-sm font-semibold text-slate-900">
-              {countByStatus.IMPROVED} Issues Resolved · {countByStatus.PERSISTENT + countByStatus.EMERGING + countByStatus.WORSENED} Requiring Review
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Resolution Status</div>
+            <div className="text-lg font-black text-slate-900 tracking-tight leading-tight mb-1.5">
+              {countByStatus.IMPROVED} Resolved · <span className="text-amber-600">{countByStatus.PERSISTENT + countByStatus.EMERGING + countByStatus.WORSENED} Pending</span>
             </div>
-            <div className="text-[11px] text-slate-500">Derived from multi-version sentiment progression</div>
+            <div className="text-xs text-slate-500 font-medium">Derived from multi-version sentiment progression</div>
           </div>
         </div>
       </div>
 
-      {/* Visual Analytics Graphs (Placed Above the Matrix Table) */}
-      <div className="grid lg:grid-cols-2 gap-5">
+      {/* Visual Analytics Graphs */}
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Overall Sentiment Trajectory Area Chart */}
-        <div className="bg-white border border-slate-200 rounded p-4">
-          <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+        <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-5 border-b border-slate-100 pb-3">
             <div>
-              <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 Overall Sentiment Trajectory
               </h3>
-              <p className="text-[11px] text-slate-400">Shift in Positive, Neutral, and Negative feedback across versions</p>
             </div>
-            <span className="text-[11px] font-mono text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+            <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 uppercase tracking-widest">
               {versions.length} Drafts
             </span>
           </div>
-          <div className="h-60 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.sentiment_by_version} margin={{ top: 10, right: 15, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="posGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORS.Positive} stopOpacity={0.25} />
-                    <stop offset="95%" stopColor={COLORS.Positive} stopOpacity={0.0} />
-                  </linearGradient>
-                  <linearGradient id="negGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORS.Negative} stopOpacity={0.25} />
-                    <stop offset="95%" stopColor={COLORS.Negative} stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="version" tick={{ fontSize: 11, fill: '#64748b' }} stroke="#cbd5e1" />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#64748b' }} stroke="#cbd5e1" />
-                <Tooltip content={<CustomChartTooltip />} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 4 }} />
-                <Area
-                  type="monotone"
-                  dataKey="positive_pct"
-                  stroke={COLORS.Positive}
-                  strokeWidth={2.5}
-                  fill="url(#posGradient)"
-                  name="Positive %"
-                  dot={{ r: 3, fill: COLORS.Positive }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="neutral_pct"
-                  stroke={COLORS.Neutral}
-                  strokeWidth={1.5}
-                  strokeDasharray="4 4"
-                  name="Neutral %"
-                  dot={{ r: 2.5, fill: COLORS.Neutral }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="negative_pct"
-                  stroke={COLORS.Negative}
-                  strokeWidth={2.5}
-                  fill="url(#negGradient)"
-                  name="Negative %"
-                  dot={{ r: 3, fill: COLORS.Negative }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="h-[260px] w-full min-w-0 overflow-hidden">
+            <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 20, left: 28 }}>
+              <Grid horizontal numTicksRows={5} />
+              <Area dataKey="positive_pct" stroke={COLORS.Positive} fill={COLORS.Positive} fillOpacity={0.14} strokeWidth={3} showMarkers fadeEdges={false} />
+              <Area dataKey="neutral_pct" stroke={COLORS.Neutral} fill="transparent" fillOpacity={0} strokeWidth={2} fadeEdges={false} />
+              <Area dataKey="negative_pct" stroke={COLORS.Negative} fill={COLORS.Negative} fillOpacity={0.12} strokeWidth={3} showMarkers fadeEdges={false} />
+              <ChartTooltip showDatePill={false} content={({ point }) => <TooltipContent rows={[
+                { label: 'Positive', value: `${point.positive_pct}%`, color: COLORS.Positive },
+                { label: 'Neutral', value: `${point.neutral_pct}%`, color: COLORS.Neutral },
+                { label: 'Negative', value: `${point.negative_pct}%`, color: COLORS.Negative },
+              ]} />} />
+            </AreaChart>
           </div>
         </div>
 
         {/* Issue Feedback Volume Comparison Bar Chart */}
-        <div className="bg-white border border-slate-200 rounded p-4">
-          <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+        <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-5 border-b border-slate-100 pb-3">
             <div>
-              <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-                Issue Feedback Volume Comparison
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Feedback Volume Comparison
               </h3>
-              <p className="text-[11px] text-slate-400">Total comments per topic across successive drafts</p>
             </div>
-            <span className="text-[11px] font-mono text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+            <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 uppercase tracking-widest">
               Top 6 Issues
             </span>
           </div>
-          <div className="h-60 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={issueChartData} margin={{ top: 10, right: 10, left: -20, bottom: 25 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="issue" angle={-15} textAnchor="end" tick={{ fontSize: 10, fill: '#64748b' }} stroke="#cbd5e1" />
-                <YAxis tick={{ fontSize: 10, fill: '#64748b' }} stroke="#cbd5e1" />
-                <Tooltip content={<CustomChartTooltip />} />
-                <Legend verticalAlign="top" wrapperStyle={{ fontSize: 11, paddingBottom: 8 }} />
-                {versions.map((v, idx) => (
-                  <Bar
-                    key={v}
-                    dataKey={v}
-                    name={v}
-                    fill={VERSION_BAR_COLORS[idx % VERSION_BAR_COLORS.length]}
-                    radius={[3, 3, 0, 0]}
-                    barSize={14}
-                  />
-                ))}
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="h-[260px] w-full min-w-0 overflow-hidden">
+            <BarChart className="h-full !aspect-auto overflow-hidden" data={issueChartData} xDataKey="issue" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }}>
+              <Grid horizontal numTicksRows={5} />
+              <BarXAxis maxLabels={6} />
+              {versions.map((version, index) => (
+                <Bar key={version} dataKey={version} fill={VERSION_BAR_COLORS[index % VERSION_BAR_COLORS.length]} />
+              ))}
+              <ChartTooltip showDatePill={false} rows={(point) => versions.map((version, index) => ({
+                label: version,
+                value: String(point[version] ?? 0),
+                color: VERSION_BAR_COLORS[index % VERSION_BAR_COLORS.length],
+              }))} />
+            </BarChart>
           </div>
         </div>
       </div>
 
       {/* Main Issue Evolution Matrix Table */}
-      <div className="bg-white border border-slate-200 rounded overflow-hidden">
-        <div className="p-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
           <div>
-            <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Issue Evolution Matrix
             </h3>
-            <span className="text-[11px] text-slate-500">
-              Tracking concern volume and sentiment trajectory across draft iterations
-            </span>
+            <p className="text-[11px] font-bold text-slate-500 mt-0.5 tracking-widest uppercase">
+              Tracking concern volume and sentiment shifts
+            </p>
           </div>
 
           {/* Filter tabs */}
-          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded text-xs font-medium flex-wrap">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-md border border-slate-200 flex-wrap">
             {['ALL', 'IMPROVED', 'PERSISTENT', 'EMERGING', 'WORSENED'].map((st) => (
               <button
                 key={st}
                 onClick={() => setFilterStatus(st)}
-                className={`px-2.5 py-1 rounded transition-colors ${
+                className={`px-3 py-1 rounded transition-colors text-[10px] font-bold uppercase tracking-wider ${
                   filterStatus === st
-                    ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                    ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
                     : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -389,26 +323,39 @@ export default function PolicyEvolution() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs min-w-[800px]">
-            <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider border-b border-slate-200">
+          <table className="w-full text-left text-sm min-w-[900px] table-fixed">
+            <colgroup>
+              <col style={{ width: '25%' }} />
+              {versions.map((_, i) => (
+                <col key={i} style={{ width: `${30 / versions.length}%` }} />
+              ))}
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '11%' }} />
+              <col style={{ width: '10%' }} />
+            </colgroup>
+            <thead className="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
               <tr>
-                <th className="py-2.5 px-3.5 w-1/4">Issue Name</th>
+                <th className="py-3 px-5 text-left">Issue / Context</th>
                 {versions.map((v) => (
-                  <th key={v} className="py-2.5 px-3 text-center">
+                  <th key={v} className="py-3 px-3 text-center">
                     {v}
                   </th>
                 ))}
-                <th className="py-2.5 px-3 text-center">Negative % Trajectory</th>
-                <th className="py-2.5 px-3 text-center">Net Trend</th>
-                <th className="py-2.5 px-3 text-center">Lifecycle</th>
-                <th className="py-2.5 px-3.5 text-right">Evidence Context</th>
+                <th className="py-3 px-4 text-center">Negative % Shift</th>
+                <th className="py-3 px-4 text-center">Net Trend</th>
+                <th className="py-3 px-4 text-center">Lifecycle</th>
+                <th className="py-3 px-5 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredIssues.length === 0 ? (
                 <tr>
-                  <td colSpan={6 + versions.length} className="text-center py-8 text-slate-400">
-                    No issues match the selected lifecycle filter.
+                  <td colSpan={6 + versions.length} className="text-center py-12">
+                    <div className="inline-flex flex-col items-center justify-center text-slate-400">
+                      <Layers className="w-10 h-10 mb-2 text-slate-200" />
+                      <p className="font-bold text-xs text-slate-500">No issues match the selected filter.</p>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -418,15 +365,15 @@ export default function PolicyEvolution() {
                     .join(' → ');
 
                   return (
-                    <tr key={item.issue} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-2.5 px-3.5 align-top">
+                    <tr key={item.issue} className="group hover:bg-slate-50 transition-colors">
+                      <td className="py-4 px-5 align-top">
                         <Link
                           to={`/issues?issue=${encodeURIComponent(item.issue)}`}
-                          className="font-semibold text-slate-900 hover:text-blue-700 block"
+                          className="font-bold text-slate-900 group-hover:text-indigo-700 block transition-colors tracking-tight text-[13px]"
                         >
                           {item.issue}
                         </Link>
-                        <span className="text-[11px] text-slate-500 block mt-0.5 leading-snug">
+                        <span className="text-[11px] text-slate-500 font-medium block mt-1 leading-relaxed pr-4">
                           {getEvolutionExplanation(item.status, item.change_pct, item.version_negative_pct, versions)}
                         </span>
                       </td>
@@ -434,29 +381,29 @@ export default function PolicyEvolution() {
                       {versions.map((v) => {
                         const count = item.version_counts[v] || 0;
                         return (
-                          <td key={v} className="py-2.5 px-3 text-center font-medium text-slate-800 align-top">
+                          <td key={v} className="py-4 px-3 text-center font-bold text-slate-800 align-top">
                             {count > 0 ? (
                               <Link
                                 to={`/issues?issue=${encodeURIComponent(item.issue)}&version=${v}`}
-                                className="text-slate-800 hover:text-blue-700 hover:underline font-semibold"
+                                className="inline-flex items-center justify-center min-w-[32px] px-2 py-1 rounded bg-slate-100 text-slate-700 group-hover:bg-indigo-50 group-hover:text-indigo-700 hover:ring-1 hover:ring-indigo-300 transition-all text-xs"
                                 title={`Inspect ${count} comments in ${v}`}
                               >
                                 {count}
                               </Link>
                             ) : (
-                              <span className="text-slate-300">0</span>
+                              <span className="inline-flex items-center justify-center w-8 h-8 text-slate-300 font-medium text-xs">0</span>
                             )}
                           </td>
                         );
                       })}
 
-                      <td className="py-2.5 px-3 text-center font-mono text-[11px] text-slate-600 align-top">
+                      <td className="py-4 px-4 text-center font-mono text-[10px] font-bold text-slate-500 align-top pt-5">
                         {negTrajectory}
                       </td>
 
-                      <td className="py-2.5 px-3 text-center align-top whitespace-nowrap">
+                      <td className="py-4 px-4 text-center align-top pt-5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded ${
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-widest ${
                             item.change_pct < 0
                               ? 'text-emerald-700 bg-emerald-50'
                               : item.change_pct > 0
@@ -465,28 +412,28 @@ export default function PolicyEvolution() {
                           }`}
                         >
                           {item.change_pct < 0 ? (
-                            <TrendingDown size={12} />
+                            <TrendingDown size={12} strokeWidth={2.5} />
                           ) : item.change_pct > 0 ? (
-                            <TrendingUp size={12} />
+                            <TrendingUp size={12} strokeWidth={2.5} />
                           ) : (
-                            <Minus size={12} />
+                            <Minus size={12} strokeWidth={2.5} />
                           )}
                           {item.change_pct > 0 ? `+${item.change_pct}%` : `${item.change_pct}%`}
                         </span>
                       </td>
 
-                      <td className="py-2.5 px-3 text-center align-top whitespace-nowrap">
-                        <span className={`text-[11px] px-2 py-0.5 rounded font-semibold ${statusColor(item.status)}`}>
+                      <td className="py-4 px-4 text-center align-top pt-5 whitespace-nowrap">
+                        <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-widest ${statusColor(item.status)}`}>
                           {item.status}
                         </span>
                       </td>
 
-                      <td className="py-2.5 px-3.5 text-right align-top whitespace-nowrap">
+                      <td className="py-4 px-5 text-right align-top pt-5 whitespace-nowrap">
                         <Link
                           to={`/issues?issue=${encodeURIComponent(item.issue)}`}
-                          className="text-xs font-medium text-blue-700 hover:text-blue-900 inline-flex items-center gap-0.5"
+                          className="text-xs font-bold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 transition-colors"
                         >
-                          Inspect Evidence <ArrowRight size={11} />
+                          Inspect <ArrowRight size={14} />
                         </Link>
                       </td>
                     </tr>

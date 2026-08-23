@@ -18,7 +18,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Layout />}>
-            <Route index element={<Dashboard />} />
+            <Route index element={<Upload />} />
+            <Route path="dashboard" element={<Dashboard />} />
             <Route path="consultations" element={<Consultations />} />
             <Route path="consultations/:id" element={<ConsultationDetail />} />
             <Route path="evolution" element={<PolicyEvolution />} />

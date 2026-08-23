@@ -120,16 +120,6 @@ export default function CommentDetail() {
           <blockquote className="text-sm text-slate-900 font-serif leading-relaxed pl-3 border-l-2 border-slate-300">
             "{comment.text}"
           </blockquote>
-
-          {comment.argument_evidence && (
-            <div className="mt-3 bg-slate-50 border border-slate-200/80 rounded p-2.5 text-xs text-slate-700 flex items-start gap-2">
-              <FileText size={14} className="text-slate-500 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-semibold text-slate-800">Extracted Argument Evidence:</span>
-                <p className="italic text-slate-600 mt-0.5">"{comment.argument_evidence}"</p>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Analysis & Context Information Table */}

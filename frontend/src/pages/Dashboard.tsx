@@ -1,19 +1,4 @@
 import { useEffect, useState, useCallback } from 'react';
-import {
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-  LineChart,
-  Line,
-  CartesianGrid,
-} from 'recharts';
 import { Link } from 'react-router-dom';
 import { useConsultation } from '../context/ConsultationContext';
 import { getDashboard, getLanguageStats } from '../services/api';
@@ -21,12 +6,21 @@ import type { DashboardData, LanguageStat } from '../types';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import { priorityColor } from '../utils/format';
-import { ArrowRight, AlertTriangle, GitCompare, MessageSquare, Globe } from 'lucide-react';
+import { ArrowRight, AlertTriangle, GitCompare, MessageSquare, Globe, Users } from 'lucide-react';
+import { AreaChart, Area } from '../components/charts/area-chart';
+import { BarChart } from '../components/charts/bar-chart';
+import { Bar } from '../components/charts/bar';
+import { PieChart } from '../components/charts/pie-chart';
+import { PieSlice } from '../components/charts/pie-slice';
+import { Grid } from '../components/charts/grid';
+import { BarXAxis } from '../components/charts/bar-x-axis';
+import { ChartTooltip, TooltipContent } from '../components/charts/tooltip';
+import AnimatedNumber from '../components/AnimatedNumber';
 
 const COLORS = {
-  Positive: '#059669', // subtle emerald
-  Negative: '#e11d48', // subtle rose
-  Neutral: '#64748b',  // slate
+  Positive: '#10b981', // emerald-500
+  Negative: '#f43f5e', // rose-500
+  Neutral: '#94a3b8',  // slate-400
 };
 
 export default function Dashboard() {
@@ -35,6 +29,7 @@ export default function Dashboard() {
   const [languageStats, setLanguageStats] = useState<LanguageStat[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [hoveredPieIndex, setHoveredPieIndex] = useState<number | null>(null);
   const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
 
   const fetchDashboard = useCallback(() => {
@@ -76,228 +71,239 @@ export default function Dashboard() {
   if (error) return <ErrorState message={error} onRetry={fetchDashboard} />;
   if (!selectedConsultationId || !data) {
     return (
-      <div className="bg-white rounded border border-slate-200 p-8 text-center max-w-md mx-auto mt-12">
-        <h2 className="text-sm font-semibold text-slate-800">No Consultation Selected</h2>
-        <p className="text-xs text-slate-500 mt-1 mb-4">
+      <div className="bg-white rounded-lg border border-slate-200 p-8 text-center max-w-md mx-auto mt-12 shadow-sm animate-in fade-in zoom-in-95">
+        <h2 className="text-lg font-bold text-slate-900 tracking-tight">No Consultation Selected</h2>
+        <p className="text-sm font-medium text-slate-500 mt-1 mb-5">
           Please select or upload a consultation dataset to view analysis.
         </p>
         <Link
           to="/upload"
-          className="inline-block bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3.5 py-2 rounded transition-colors"
+          className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2 rounded-md transition-colors shadow-sm"
         >
-          Upload Consultation CSV
+          Upload Consultation CSV <ArrowRight size={16} />
         </Link>
       </div>
     );
   }
 
   const pieData = [
-    { name: 'Positive', value: data.kpis.positive },
-    { name: 'Neutral', value: data.kpis.neutral },
-    { name: 'Negative', value: data.kpis.negative },
+    { label: 'Positive', value: data.kpis.positive, color: COLORS.Positive },
+    { label: 'Neutral', value: data.kpis.neutral, color: COLORS.Neutral },
+    { label: 'Negative', value: data.kpis.negative, color: COLORS.Negative },
   ];
+  const sentimentChartData = data.sentiment_by_version.map((entry, index) => ({
+    ...entry,
+    date: new Date(index * 86_400_000),
+  }));
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto animate-in slide-in-from-bottom-2 fade-in duration-300">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200 pb-4 bg-transparent">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
             {data.consultation.title}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-sm font-medium text-slate-500 mt-1">
             {data.consultation.description || 'Stakeholder feedback summary and policy review analysis'}
           </p>
         </div>
-        <div className="text-xs text-slate-500 flex items-center gap-2">
-          <span>Status: <span className="font-medium text-slate-700 capitalize">{data.consultation.status}</span></span>
+        <div className="text-xs font-bold text-slate-600 flex items-center gap-2 bg-white px-3 py-1.5 rounded-md border border-slate-200 shadow-sm">
+          <span className="uppercase tracking-wider text-slate-400">Status</span>
+          <span className="text-slate-900 capitalize flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            {data.consultation.status}
+          </span>
         </div>
       </div>
 
-
-      {/* Compact KPI Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-white border border-slate-200 rounded p-3.5">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Total Feedback</span>
-          <p className="text-xl font-semibold text-slate-900 mt-1">{data.kpis.total.toLocaleString()}</p>
-          <span className="text-[11px] text-slate-400">Submissions</span>
+      {/* Compact Responsive Animated KPI Row */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-indigo-300 transition-colors">
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+              <Users size={12} className="text-indigo-500" /> Total Feedback
+            </span>
+            <p className="text-3xl font-black text-slate-900 mt-1.5 tracking-tight">
+              <AnimatedNumber value={data.kpis.total} />
+            </p>
+          </div>
+          <span className="text-xs font-semibold text-slate-400 mt-2">Submissions</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3.5">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Positive Support</span>
-          <p className="text-xl font-semibold text-emerald-700 mt-1">{data.kpis.positive_pct}%</p>
-          <span className="text-[11px] text-slate-400">{data.kpis.positive.toLocaleString()} comments</span>
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-emerald-300 transition-colors">
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Positive Support
+            </span>
+            <p className="text-3xl font-black text-emerald-600 mt-1.5 tracking-tight">
+              <AnimatedNumber value={data.kpis.positive_pct} decimals={1} suffix="%" />
+            </p>
+          </div>
+          <span className="text-xs font-semibold text-slate-400 mt-2">
+            <AnimatedNumber value={data.kpis.positive} /> comments
+          </span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3.5">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Neutral Inquiries</span>
-          <p className="text-xl font-semibold text-slate-700 mt-1">{data.kpis.neutral_pct}%</p>
-          <span className="text-[11px] text-slate-400">{data.kpis.neutral.toLocaleString()} comments</span>
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-slate-400 transition-colors">
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-400" /> Neutral Inquiries
+            </span>
+            <p className="text-3xl font-black text-slate-700 mt-1.5 tracking-tight">
+              <AnimatedNumber value={data.kpis.neutral_pct} decimals={1} suffix="%" />
+            </p>
+          </div>
+          <span className="text-xs font-semibold text-slate-400 mt-2">
+            <AnimatedNumber value={data.kpis.neutral} /> comments
+          </span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3.5">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Negative Concern</span>
-          <p className="text-xl font-semibold text-rose-700 mt-1">{data.kpis.negative_pct}%</p>
-          <span className="text-[11px] text-slate-400">{data.kpis.negative.toLocaleString()} comments</span>
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-rose-300 transition-colors">
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Negative Concern
+            </span>
+            <p className="text-3xl font-black text-rose-600 mt-1.5 tracking-tight">
+              <AnimatedNumber value={data.kpis.negative_pct} decimals={1} suffix="%" />
+            </p>
+          </div>
+          <span className="text-xs font-semibold text-slate-400 mt-2">
+            <AnimatedNumber value={data.kpis.negative} /> comments
+          </span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3.5 col-span-2 sm:col-span-1">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Drafts Evaluated</span>
-          <p className="text-xl font-semibold text-slate-900 mt-1">{data.versions.length}</p>
-          <span className="text-[11px] text-slate-400 font-mono">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4 flex flex-col justify-between group hover:border-indigo-300 transition-colors col-span-2 lg:col-span-1">
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+              <GitCompare size={12} className="text-indigo-500" /> Drafts Evaluated
+            </span>
+            <p className="text-3xl font-black text-slate-900 mt-1.5 tracking-tight">
+              <AnimatedNumber value={data.versions.length} />
+            </p>
+          </div>
+          <span className="text-xs font-bold text-slate-400 mt-2 font-mono">
             {data.versions.map((v) => v.version_number).join(' → ')}
           </span>
         </div>
       </div>
 
       {/* Row 1: Sentiment Overview & Sentiment Trajectory */}
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Sentiment Distribution Donut */}
-        <div className="bg-white border border-slate-200 rounded p-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 border-b border-slate-100 pb-2 gap-2">
-            <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex flex-col">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 border-b border-slate-100 pb-3 gap-3">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Sentiment Distribution
             </h3>
-            <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="flex items-center gap-1 text-emerald-700 font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-600" /> Positive {data.kpis.positive_pct}%
+            <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+              <span className="flex items-center gap-1.5 text-emerald-700">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm" /> Pos {data.kpis.positive_pct}%
               </span>
-              <span className="flex items-center gap-1 text-slate-600 font-medium">
-                <span className="w-2 h-2 rounded-full bg-slate-500" /> Neutral {data.kpis.neutral_pct}%
+              <span className="flex items-center gap-1.5 text-slate-600">
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-400 shadow-sm" /> Neu {data.kpis.neutral_pct}%
               </span>
-              <span className="flex items-center gap-1 text-rose-700 font-medium">
-                <span className="w-2 h-2 rounded-full bg-rose-600" /> Negative {data.kpis.negative_pct}%
+              <span className="flex items-center gap-1.5 text-rose-700">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm" /> Neg {data.kpis.negative_pct}%
               </span>
             </div>
           </div>
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={78}
-                  innerRadius={48}
-                  stroke="#fff"
-                  strokeWidth={2}
-                >
-                  {pieData.map((entry) => (
-                    <Cell key={entry.name} fill={COLORS[entry.name as keyof typeof COLORS]} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(val: any) => [`${val} comments`, 'Count']} />
-              </PieChart>
-            </ResponsiveContainer>
+          <div className="h-[240px] w-full overflow-hidden flex items-center justify-center relative">
+            <PieChart data={pieData} size={210} innerRadius={60} padAngle={0.04} cornerRadius={3} hoveredIndex={hoveredPieIndex} onHoverChange={setHoveredPieIndex}>
+              {pieData.map((entry, index) => (
+                <PieSlice key={entry.label} index={index} color={entry.color} hoverEffect="grow" />
+              ))}
+            </PieChart>
+            {hoveredPieIndex !== null && pieData[hoveredPieIndex] && (
+              <div className="pointer-events-none absolute right-2 top-2 rounded-md border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-lg">
+                <strong className="block text-slate-900">{pieData[hoveredPieIndex].label}</strong>
+                <span className="text-slate-500">{pieData[hoveredPieIndex].value.toLocaleString()} comments</span>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Sentiment Trajectory Across Drafts */}
-        <div className="bg-white border border-slate-200 rounded p-4">
-          <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-            <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-              Sentiment Trajectory Across Drafts
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex flex-col">
+          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              Sentiment Trajectory
             </h3>
-            <Link to="/evolution" className="text-xs font-medium text-blue-700 hover:text-blue-900 inline-flex items-center gap-0.5">
-              Policy Evolution →
+            <Link to="/evolution" className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+              Policy Evolution <ArrowRight size={14} />
             </Link>
           </div>
-          <div className="h-64 sm:h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data.sentiment_by_version} margin={{ top: 10, right: 15, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="version" tick={{ fontSize: 11, fill: '#64748b' }} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#64748b' }} />
-                <Tooltip formatter={(val: any) => [`${val}%`, '']} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 11, paddingBottom: 6 }} />
-                <Line
-                  type="monotone"
-                  dataKey="positive_pct"
-                  stroke={COLORS.Positive}
-                  strokeWidth={2}
-                  name="Positive %"
-                  dot={{ r: 3 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="neutral_pct"
-                  stroke={COLORS.Neutral}
-                  strokeWidth={1.5}
-                  strokeDasharray="3 3"
-                  name="Neutral %"
-                  dot={{ r: 2.5 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="negative_pct"
-                  stroke={COLORS.Negative}
-                  strokeWidth={2}
-                  name="Negative %"
-                  dot={{ r: 3 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+          <div className="h-[240px] w-full min-w-0 overflow-hidden">
+            <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 20, left: 28 }}>
+              <Grid horizontal numTicksRows={5} />
+              <Area dataKey="positive_pct" stroke={COLORS.Positive} fill={COLORS.Positive} fillOpacity={0.14} strokeWidth={3} showMarkers fadeEdges={false} />
+              <Area dataKey="neutral_pct" stroke={COLORS.Neutral} fill="transparent" fillOpacity={0} strokeWidth={2} fadeEdges={false} />
+              <Area dataKey="negative_pct" stroke={COLORS.Negative} fill={COLORS.Negative} fillOpacity={0.12} strokeWidth={3} showMarkers fadeEdges={false} />
+              <ChartTooltip showDatePill={false} content={({ point }) => <TooltipContent rows={[
+                { label: 'Positive', value: `${point.positive_pct}%`, color: COLORS.Positive },
+                { label: 'Neutral', value: `${point.neutral_pct}%`, color: COLORS.Neutral },
+                { label: 'Negative', value: `${point.negative_pct}%`, color: COLORS.Negative },
+              ]} />} />
+            </AreaChart>
           </div>
         </div>
       </div>
 
       {/* Row 2: Key Policy Concerns & Feedback Distribution by Section */}
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Key Policy Concerns Requiring Review */}
-        <div className="bg-white border border-slate-200 rounded p-4 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg flex flex-col justify-between overflow-hidden">
           <div>
-            <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-              <div className="flex items-center gap-1.5">
-                <AlertTriangle size={14} className="text-rose-600" />
-                <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-                  Key Policy Concerns Requiring Review
+            <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-50/50">
+              <div className="flex items-center gap-2 text-rose-600">
+                <AlertTriangle size={18} strokeWidth={2.5} />
+                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  Critical Concerns
                 </h3>
               </div>
-              <Link to="/issues" className="text-xs font-medium text-blue-700 hover:text-blue-900">
-                All Issues ({data.top_issues.length}) →
+              <Link to="/issues" className="text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                All Issues ({data.top_issues.length}) &rarr;
               </Link>
             </div>
 
             <div className="divide-y divide-slate-100">
               {data.top_issues.length === 0 ? (
-                <p className="text-xs text-slate-400 py-6 text-center">No specific issues detected</p>
+                <p className="text-xs font-medium text-slate-500 py-10 text-center">No specific issues detected</p>
               ) : (
                 data.top_issues.slice(0, 5).map((issue) => (
                   <Link
                     key={issue.issue}
                     to={`/issues?issue=${encodeURIComponent(issue.issue)}`}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between py-2.5 px-2 hover:bg-slate-50 rounded transition-colors group gap-2"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between py-3 px-5 hover:bg-slate-50 transition-colors group gap-3 relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-indigo-600 before:opacity-0 hover:before:opacity-100 before:transition-opacity"
                   >
-                    <div className="pr-4">
-                      <span className="text-xs font-semibold text-slate-900 group-hover:text-blue-700 block mb-0.5">
+                    <div className="pr-4 flex-1">
+                      <span className="text-sm font-bold text-slate-900 group-hover:text-indigo-700 block mb-1">
                         {issue.issue}
                       </span>
-                      <span className="text-[11px] text-slate-500 flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-bold text-slate-500 flex flex-wrap items-center gap-2 uppercase tracking-wide">
                         <span>{issue.count} comments</span>
-                        <span>·</span>
-                        <strong className="text-rose-700 font-medium">{issue.negative_pct}% negative</strong>
-                        <span>·</span>
-                        <span className={`px-1.5 py-0.5 rounded border ${
-                          issue.evidence_sufficiency === 'INSUFFICIENT' ? 'bg-red-50 text-red-700 border-red-200' :
-                          issue.evidence_sufficiency === 'LIMITED' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-                          'bg-slate-50 text-slate-600 border-slate-200'
+                        <span className="text-slate-300">•</span>
+                        <span className="text-rose-600">{issue.negative_pct}% negative</span>
+                        <span className="text-slate-300">•</span>
+                        <span className={`px-1.5 py-0.5 rounded-sm border ${
+                          issue.evidence_sufficiency === 'INSUFFICIENT' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                          issue.evidence_sufficiency === 'LIMITED' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                          'bg-slate-100 text-slate-600 border-slate-200'
                         }`}>
-                          {issue.evidence_sufficiency} Evidence
+                          {issue.evidence_sufficiency}
                         </span>
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-4 shrink-0">
                       <div className="flex flex-col items-end">
-                        <span className={`text-[11px] px-2 py-0.5 rounded font-medium ${priorityColor(issue.priority_level)}`}>
-                          {issue.priority_level} Priority
+                        <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold ${priorityColor(issue.priority_level)}`}>
+                          {issue.priority_level}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium mt-0.5 pr-0.5">
-                          {Math.round(issue.priority_score)}/100
+                        <span className="text-[11px] text-slate-400 font-bold mt-1 font-mono">
+                          {Math.round(issue.priority_score)} / 100
                         </span>
                       </div>
-                      <ArrowRight size={13} className="text-slate-400 group-hover:text-slate-700 hidden sm:block" />
+                      <ArrowRight size={16} className="text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all hidden sm:block" />
                     </div>
                   </Link>
                 ))
@@ -305,182 +311,179 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="pt-3 mt-2 border-t border-slate-100 text-right">
+          <div className="p-4 border-t border-slate-100 bg-slate-50/50 text-right">
             <Link
               to="/issues"
-              className="text-xs font-medium text-slate-700 hover:text-slate-900 inline-flex items-center gap-1"
+              className="text-xs font-bold text-slate-700 hover:text-indigo-700 inline-flex items-center gap-1.5 transition-colors"
             >
-              Open Issues & Verbatim Evidence Master-Detail <ArrowRight size={12} />
+              Open Master-Detail Inspector <ArrowRight size={14} />
             </Link>
           </div>
         </div>
 
         {/* Feedback by Policy Section */}
-        <div className="bg-white border border-slate-200 rounded p-4">
-          <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-            <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex flex-col">
+          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Feedback Distribution by Section
             </h3>
-            <span className="text-[11px] text-slate-400">Stacked Sentiment Breakdown</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Stacked Breakdown</span>
           </div>
-          <div className="h-64 sm:h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.sections.slice(0, 6)} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="section" angle={-15} textAnchor="end" tick={{ fontSize: 10, fill: '#64748b' }} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 10, fill: '#64748b' }} />
-                <Tooltip formatter={(val: any) => [`${val}%`, '']} />
-                <Legend verticalAlign="top" wrapperStyle={{ fontSize: 11, paddingBottom: 6 }} />
-                <Bar dataKey="positive_pct" fill={COLORS.Positive} name="Positive %" stackId="a" />
-                <Bar dataKey="neutral_pct" fill={COLORS.Neutral} name="Neutral %" stackId="a" />
-                <Bar dataKey="negative_pct" fill={COLORS.Negative} name="Negative %" stackId="a" />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="h-[260px] w-full min-w-0 overflow-hidden">
+            <BarChart className="h-full !aspect-auto overflow-hidden" data={data.sections.slice(0, 6)} xDataKey="section" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }} stacked>
+              <Grid horizontal numTicksRows={5} />
+              <BarXAxis maxLabels={6} />
+              <Bar dataKey="positive_pct" fill={COLORS.Positive} stackGap={1} />
+              <Bar dataKey="neutral_pct" fill={COLORS.Neutral} stackGap={1} />
+              <Bar dataKey="negative_pct" fill={COLORS.Negative} stackGap={1} />
+              <ChartTooltip showDatePill={false} rows={(point) => [
+                { label: 'Positive', value: `${point.positive_pct}%`, color: COLORS.Positive },
+                { label: 'Neutral', value: `${point.neutral_pct}%`, color: COLORS.Neutral },
+                { label: 'Negative', value: `${point.negative_pct}%`, color: COLORS.Negative },
+              ]} />
+            </BarChart>
           </div>
         </div>
       </div>
 
       {/* Row 4: Multilingual Submissions & Stakeholder Dissent */}
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Multilingual Breakdown from Real DB */}
-        <div className="bg-white border border-slate-200 rounded p-4 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-              <div className="flex items-center gap-1.5">
-                <Globe size={14} className="text-blue-600" />
-                <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-                  Multilingual Submissions ({languageStats.length} Languages)
-                </h3>
-              </div>
-              <span className="text-[11px] text-slate-400">Calculated from Database Records</span>
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg flex flex-col justify-between overflow-hidden">
+          <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-blue-600">
+              <Globe size={18} strokeWidth={2.5} />
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Multilingual Impact ({languageStats.length})
+              </h3>
             </div>
-
-            {languageStats.length === 0 ? (
-              <p className="text-xs text-slate-400 py-8 text-center italic">No multilingual data available for this consultation.</p>
-            ) : (
-              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                {languageStats.map((l) => (
-                  <div key={l.code} className="border border-slate-100 rounded p-2 text-xs hover:bg-slate-50 transition-colors">
-                    <div className="flex items-center justify-between font-medium">
-                      <span className="text-slate-800">{l.language}</span>
-                      <span className="text-slate-500 font-mono text-[11px]">{l.count} comments ({l.percentage}%)</span>
-                    </div>
-                    {/* Visual Bar of Sentiment */}
-                    <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden flex mt-1.5">
-                      <div style={{ width: `${l.positive_pct}%` }} className="bg-emerald-600 h-full" title={`Positive: ${l.positive_pct}%`} />
-                      <div style={{ width: `${l.neutral_pct}%` }} className="bg-slate-400 h-full" title={`Neutral: ${l.neutral_pct}%`} />
-                      <div style={{ width: `${l.negative_pct}%` }} className="bg-rose-600 h-full" title={`Negative: ${l.negative_pct}%`} />
-                    </div>
-                    <div className="flex justify-between text-[10px] text-slate-500 mt-1">
-                      <span className="text-emerald-700">+{l.positive_pct}% Pos</span>
-                      <span className="text-slate-600">{l.neutral_pct}% Neu</span>
-                      <span className="text-rose-700">-{l.negative_pct}% Neg</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Database Sync</span>
           </div>
+
+          {languageStats.length === 0 ? (
+            <p className="text-xs font-medium text-slate-500 py-10 text-center">No multilingual data available.</p>
+          ) : (
+            <div className="divide-y divide-slate-100 max-h-[300px] overflow-y-auto">
+              {languageStats.map((l) => (
+                <div key={l.code} className="p-4 hover:bg-slate-50 transition-colors">
+                  <div className="flex items-center justify-between font-bold mb-2">
+                    <span className="text-sm text-slate-900 tracking-tight">{l.language}</span>
+                    <span className="text-slate-500 font-mono text-xs">{l.count} <span className="font-sans font-medium text-[11px] text-slate-400">({l.percentage}%)</span></span>
+                  </div>
+                  {/* Visual Bar of Sentiment */}
+                  <div className="w-full bg-slate-100 h-2 rounded-sm overflow-hidden flex shadow-inner">
+                    <div style={{ width: `${l.positive_pct}%` }} className="bg-emerald-500 h-full" title={`Positive: ${l.positive_pct}%`} />
+                    <div style={{ width: `${l.neutral_pct}%` }} className="bg-slate-400 h-full" title={`Neutral: ${l.neutral_pct}%`} />
+                    <div style={{ width: `${l.negative_pct}%` }} className="bg-rose-500 h-full" title={`Negative: ${l.negative_pct}%`} />
+                  </div>
+                  <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-2">
+                    <span className="text-emerald-600">Pos {l.positive_pct}%</span>
+                    <span className="text-slate-500">Neu {l.neutral_pct}%</span>
+                    <span className="text-rose-600">Neg {l.negative_pct}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Negative Sentiment by Stakeholder Group */}
-        <div className="bg-white border border-slate-200 rounded p-4">
-          <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-            <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-              Negative Concern by Stakeholder Group
+        <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5 flex flex-col">
+          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              Opposition by Stakeholder
             </h3>
-            <span className="text-[11px] text-slate-400">Highest Opposition Segments</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Negative Concern %</span>
           </div>
-          <div className="h-64 sm:h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.stakeholders.slice(0, 6)} margin={{ top: 10, right: 10, left: -20, bottom: 25 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="stakeholder" angle={-15} textAnchor="end" tick={{ fontSize: 10, fill: '#64748b' }} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 10, fill: '#64748b' }} />
-                <Tooltip formatter={(val: any) => [`${val}%`, 'Negative Concern']} />
-                <Bar dataKey="negative_pct" fill={COLORS.Negative} name="Negative %" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="h-[260px] w-full min-w-0 overflow-hidden">
+            <BarChart className="h-full !aspect-auto overflow-hidden" data={data.stakeholders.slice(0, 6)} xDataKey="stakeholder" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }}>
+              <Grid horizontal numTicksRows={5} />
+              <BarXAxis maxLabels={6} />
+              <Bar dataKey="negative_pct" fill={COLORS.Negative} />
+              <ChartTooltip showDatePill={false} rows={(point) => [
+                { label: 'Negative concern', value: `${point.negative_pct}%`, color: COLORS.Negative },
+              ]} />
+            </BarChart>
           </div>
         </div>
       </div>
 
       {/* Row 5: Deliberation & Review Tools (3 Column Full-Width Action Center) */}
-      <div className="bg-white border border-slate-200 rounded p-4">
-        <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-          <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+      <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-5">
+        <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
             Deliberation & Policy Analysis Tools
           </h3>
-          <span className="text-[11px] text-slate-400 font-mono">Dataset #{data.consultation.id}</span>
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Dataset #{data.consultation.id}</span>
         </div>
 
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid sm:grid-cols-3 gap-4">
           <Link
             to="/evolution"
-            className="flex flex-col justify-between p-3.5 rounded border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition-all group"
+            className="flex flex-col justify-between p-4 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group hover:shadow-sm"
           >
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded bg-blue-50 text-blue-700 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                <GitCompare size={16} />
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                <GitCompare size={20} strokeWidth={2.5} />
               </div>
               <div>
-                <span className="text-xs font-semibold text-slate-900 group-hover:text-blue-700 block">
+                <span className="text-sm font-bold text-slate-900 group-hover:text-indigo-700 block">
                   Policy Evolution Matrix
                 </span>
-                <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                  Track whether draft revisions resolved stakeholder objections across versions
+                <p className="text-xs font-medium text-slate-500 mt-1 leading-relaxed">
+                  Track whether draft revisions resolved stakeholder objections across versions.
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-1 text-[11px] text-blue-600 font-medium mt-3">
+            <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-indigo-600 mt-4">
               <span>View Trajectory</span>
-              <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
 
           <Link
             to="/issues"
-            className="flex flex-col justify-between p-3.5 rounded border border-slate-200 hover:border-rose-300 hover:bg-rose-50/40 transition-all group"
+            className="flex flex-col justify-between p-4 rounded-lg border border-slate-200 hover:border-rose-400 hover:bg-rose-50/30 transition-all group hover:shadow-sm"
           >
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded bg-rose-50 text-rose-700 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors">
-                <AlertTriangle size={16} />
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                <AlertTriangle size={20} strokeWidth={2.5} />
               </div>
               <div>
-                <span className="text-xs font-semibold text-slate-900 group-hover:text-rose-700 block">
-                  Issues & Evidence Master-Detail
+                <span className="text-sm font-bold text-slate-900 group-hover:text-rose-700 block">
+                  Issues & Evidence
                 </span>
-                <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                  Inspect verbatim submissions categorised by topic, priority score, and section
+                <p className="text-xs font-medium text-slate-500 mt-1 leading-relaxed">
+                  Inspect verbatim submissions categorised by topic and priority score.
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-1 text-[11px] text-rose-600 font-medium mt-3">
+            <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-rose-600 mt-4">
               <span>Inspect Evidence</span>
-              <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
 
           <Link
             to="/comments"
-            className="flex flex-col justify-between p-3.5 rounded border border-slate-200 hover:border-slate-400 hover:bg-slate-50 transition-all group"
+            className="flex flex-col justify-between p-4 rounded-lg border border-slate-200 hover:border-slate-400 hover:bg-slate-50 transition-all group hover:shadow-sm"
           >
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0 group-hover:bg-slate-800 group-hover:text-white transition-colors">
-                <MessageSquare size={16} />
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0 group-hover:bg-slate-800 group-hover:text-white transition-colors">
+                <MessageSquare size={20} strokeWidth={2.5} />
               </div>
               <div>
-                <span className="text-xs font-semibold text-slate-900 group-hover:text-slate-800 block">
-                  Search & Filter Submissions
+                <span className="text-sm font-bold text-slate-900 group-hover:text-slate-800 block">
+                  Search & Filter
                 </span>
-                <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                  Full-text search with highlighting, language filters, and comment slide-over
+                <p className="text-xs font-medium text-slate-500 mt-1 leading-relaxed">
+                  Full-text search with highlighting, multilingual filters, and slide-over.
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-1 text-[11px] text-slate-700 font-medium mt-3">
+            <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-slate-700 mt-4">
               <span>Browse Comments</span>
-              <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
         </div>

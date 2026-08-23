@@ -199,8 +199,20 @@ def list_comments(
         q = q.filter(CommentAnalysis.issue == issue)
     if language:
         q = q.filter(CommentAnalysis.detected_language == language)
-    if search:
-        q = q.filter(or_(Comment.text.ilike(f"%{search}%"), CommentAnalysis.issue.ilike(f"%{search}%")))
+    if search and search.strip():
+        terms = search.strip().split()
+        for term in terms:
+            clean_term = term.lstrip("#")
+            term_filters = [
+                Comment.text.ilike(f"%{term}%"),
+                CommentAnalysis.issue.ilike(f"%{term}%"),
+                CommentAnalysis.english_translation.ilike(f"%{term}%"),
+                Comment.stakeholder_type.ilike(f"%{term}%"),
+                Comment.section.ilike(f"%{term}%"),
+            ]
+            if clean_term.isdigit():
+                term_filters.append(Comment.id == int(clean_term))
+            q = q.filter(or_(*term_filters))
 
     total = q.count()
     items = q.order_by(Comment.id.desc()).offset((page - 1) * page_size).limit(page_size).all()
@@ -736,7 +748,8 @@ def get_language_statistics(consultation_id: int, db: Session = Depends(get_db))
         "kn": "Kannada (ಕನ್ನಡ)",
         "ml": "Malayalam (മലയാളം)",
         "pa": "Punjabi (ਪੰਜਾਬੀ)",
-        "mixed": "Hinglish / Code-Mixed",
+        "hinglish": "Hinglish",
+        "mixed": "Mixed",
         "unknown": "Unspecified",
     }
 
@@ -825,3 +838,27 @@ def _comment_to_out(c: Comment) -> CommentOut:
         english_translation=a.english_translation if a else None,
     )
 
+@router.post("/comments/{comment_id}/translate", response_model=dict)
+def translate_comment(comment_id: int, db: Session = Depends(get_db)):
+    comment = db.query(Comment).filter(Comment.id == comment_id).first()
+    if not comment:
+        raise HTTPException(status_code=404, detail="Comment not found")
+    
+    if not comment.analysis:
+        from app.models.comment import CommentAnalysis
+        comment.analysis = CommentAnalysis(comment_id=comment.id)
+        db.add(comment.analysis)
+
+    # Return cached translation if it exists and is distinct from original text
+    if comment.analysis.english_translation and comment.analysis.english_translation.strip() != comment.text.strip():
+        return {"translation": comment.analysis.english_translation}
+    
+    try:
+        from deep_translator import GoogleTranslator
+        translation = GoogleTranslator(source="auto", target="en").translate(comment.text[:500])
+        comment.analysis.english_translation = translation
+        db.commit()
+        return {"translation": translation}
+    except Exception as e:
+        logger.error(f"Failed to translate comment {comment_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Translation failed")
