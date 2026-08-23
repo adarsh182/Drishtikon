@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   MessageSquare,
@@ -28,7 +28,6 @@ const links = [
 export default function Layout() {
   const { consultations, selectedConsultationId, setSelectedConsultationId, refreshConsultations } = useConsultation();
   const navigate = useNavigate();
-  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [datasetToDeleteId, setDatasetToDeleteId] = useState<number | null>(null);

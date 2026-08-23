@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { uploadComments } from '../services/api';
 import { useConsultation } from '../context/ConsultationContext';
-import { Upload as UploadIcon, FileText, CheckCircle, Download, ArrowRight, GitCompare, LayoutDashboard, Loader2, AlertTriangle, XCircle, Info } from 'lucide-react';
+import { Upload as UploadIcon, CheckCircle, Download, ArrowRight, GitCompare, LayoutDashboard, XCircle } from 'lucide-react';
 import type { UploadResult } from '../types';
 
 export default function UploadPage() {
@@ -33,16 +33,19 @@ export default function UploadPage() {
   }, [selectedConsultationId, consultations, targetConsultationId]);
 
   useEffect(() => {
-    let interval: any;
     if (loading) {
       setLoadingStep(1); // File Selected
-      setTimeout(() => setLoadingStep(2), 800); // Schema detected
-      setTimeout(() => setLoadingStep(3), 1600); // Validation
-      setTimeout(() => setLoadingStep(4), 2400); // Analysis
+      const t1 = setTimeout(() => setLoadingStep(2), 800); // Schema detected
+      const t2 = setTimeout(() => setLoadingStep(3), 1600); // Validation
+      const t3 = setTimeout(() => setLoadingStep(4), 2400); // Analysis
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearTimeout(t3);
+      };
     } else {
       setLoadingStep(0);
     }
-    return () => clearInterval(interval);
   }, [loading]);
 
   const handleDrop = (e: React.DragEvent) => {

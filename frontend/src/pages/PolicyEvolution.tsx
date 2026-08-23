@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ResponsiveContainer,
@@ -101,7 +101,7 @@ export default function PolicyEvolution() {
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
 
-  const fetchEvolutionData = () => {
+  const fetchEvolutionData = useCallback(() => {
     if (!selectedConsultationId) return;
     setLoading(true);
     setError(null);
@@ -122,7 +122,7 @@ export default function PolicyEvolution() {
         setError(err.friendlyMessage || err?.response?.data?.detail || 'Unable to load evolution data.');
         setLoading(false);
       });
-  };
+  }, [selectedConsultationId]);
 
   useEffect(() => {
     if (!selectedConsultationId) {
@@ -130,7 +130,7 @@ export default function PolicyEvolution() {
       return;
     }
     fetchEvolutionData();
-  }, [selectedConsultationId, contextLoading]);
+  }, [selectedConsultationId, contextLoading, fetchEvolutionData]);
 
   if (contextLoading || loading) return <LoadingState message={loadingText} />;
   if (error) return <ErrorState message={error} onRetry={fetchEvolutionData} />;

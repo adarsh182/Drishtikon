@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useConsultation } from '../context/ConsultationContext';
 import { getComments, getVersions, getIssues } from '../services/api';
@@ -96,7 +96,7 @@ export default function Comments() {
 
   const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
 
-  const fetchCommentsData = () => {
+  const fetchCommentsData = useCallback(() => {
     if (!selectedConsultationId) return;
     setLoading(true);
     setError(null);
@@ -131,7 +131,7 @@ export default function Comments() {
         setError(err.friendlyMessage || err?.response?.data?.detail || 'Unable to load comments.');
         setLoading(false);
       });
-  };
+  }, [selectedConsultationId, page, search, version, sentiment, stakeholder, issue, language, section]);
 
   useEffect(() => {
     if (!selectedConsultationId) {
@@ -139,7 +139,7 @@ export default function Comments() {
       return;
     }
     fetchCommentsData();
-  }, [selectedConsultationId, page, search, version, sentiment, stakeholder, issue, language, section, contextLoading]);
+  }, [selectedConsultationId, contextLoading, fetchCommentsData]);
 
   // Handle ESC key to close drawer
   useEffect(() => {

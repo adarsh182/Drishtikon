@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   PieChart,
   Pie,
@@ -37,7 +37,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
 
-  const fetchDashboard = () => {
+  const fetchDashboard = useCallback(() => {
     if (!selectedConsultationId) return;
     setLoading(true);
     setError(null);
@@ -62,8 +62,7 @@ export default function Dashboard() {
         setError(err.friendlyMessage || err?.response?.data?.detail || 'Unable to load dashboard data.');
         setLoading(false);
       });
-  };
-
+  }, [selectedConsultationId]);
 
   useEffect(() => {
     if (!selectedConsultationId) {
@@ -71,7 +70,7 @@ export default function Dashboard() {
       return;
     }
     fetchDashboard();
-  }, [selectedConsultationId, contextLoading]);
+  }, [selectedConsultationId, contextLoading, fetchDashboard]);
 
   if (contextLoading || loading) return <LoadingState message={loadingText} />;
   if (error) return <ErrorState message={error} onRetry={fetchDashboard} />;

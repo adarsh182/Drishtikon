@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getComment, getSimilarComments } from '../services/api';
 import type { Comment, SimilarComment } from '../types';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import { sentimentColor } from '../utils/format';
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Globe, Layers, Sparkles, Copy, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Globe, Sparkles, FileText } from 'lucide-react';
 
 const LANG_MAP: Record<string, string> = {
   en: 'English',
@@ -31,7 +31,7 @@ export default function CommentDetail() {
   const [error, setError] = useState<string | null>(null);
   const [showTechnical, setShowTechnical] = useState<boolean>(false);
 
-  const fetchCommentDetail = () => {
+  const fetchCommentDetail = useCallback(() => {
     if (!id) return;
     setLoading(true);
     setError(null);
@@ -52,11 +52,11 @@ export default function CommentDetail() {
         setError(err.friendlyMessage || err?.response?.data?.detail || 'Unable to load comment details.');
         setLoading(false);
       });
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchCommentDetail();
-  }, [id]);
+  }, [id, fetchCommentDetail]);
 
   if (loading) return <LoadingState message="Loading comment details..." />;
   if (error) return <ErrorState message={error} onRetry={fetchCommentDetail} />;

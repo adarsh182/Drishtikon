@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useConsultation } from '../context/ConsultationContext';
 import { getIssueDetail, getIssueEvidence } from '../services/api';
@@ -24,7 +24,7 @@ export default function IssueDetail() {
 
   const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
 
-  const fetchIssueDetail = () => {
+  const fetchIssueDetail = useCallback(() => {
     if (!consultationId || !issueName) {
       setLoading(false);
       return;
@@ -48,11 +48,11 @@ export default function IssueDetail() {
         setError(err.friendlyMessage || err?.response?.data?.detail || 'Unable to load issue details.');
         setLoading(false);
       });
-  };
+  }, [consultationId, issueName]);
 
   useEffect(() => {
     fetchIssueDetail();
-  }, [consultationId, issueName]);
+  }, [consultationId, issueName, fetchIssueDetail]);
 
   useEffect(() => {
     if (!consultationId || !issueName) return;

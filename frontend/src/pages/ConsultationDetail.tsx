@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useConsultation } from '../context/ConsultationContext';
 import { getConsultation, getDashboard } from '../services/api';
@@ -19,7 +19,7 @@ export default function ConsultationDetail() {
 
   const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
 
-  const fetchConsultationDetail = () => {
+  const fetchConsultationDetail = useCallback(() => {
     if (!id) return;
     setLoading(true);
     setError(null);
@@ -41,11 +41,11 @@ export default function ConsultationDetail() {
         setError(err.friendlyMessage || err?.response?.data?.detail || 'Unable to load consultation details.');
         setLoading(false);
       });
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchConsultationDetail();
-  }, [id]);
+  }, [id, fetchConsultationDetail]);
 
   const handleSetActiveAndGoToDashboard = () => {
     if (id) {

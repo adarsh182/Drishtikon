@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useParams, Link } from 'react-router-dom';
 import { useConsultation } from '../context/ConsultationContext';
 import { getIssues, getComparison, getIssueDetail, getIssueEvidence } from '../services/api';
@@ -36,7 +36,7 @@ export default function Issues() {
 
   const [loadingText, setLoadingText] = useState<string>('Connecting to PolicyLens analysis server...');
 
-  const fetchIssuesData = () => {
+  const fetchIssuesData = useCallback(() => {
     if (!selectedConsultationId) return;
     setLoading(true);
     setError(null);
@@ -71,7 +71,7 @@ export default function Issues() {
         setError(err.friendlyMessage || err?.response?.data?.detail || 'Unable to load issues.');
         setLoading(false);
       });
-  };
+  }, [selectedConsultationId]);
 
   // Load Issues and Comparison data
   useEffect(() => {
@@ -80,7 +80,7 @@ export default function Issues() {
       return;
     }
     fetchIssuesData();
-  }, [selectedConsultationId, contextLoading]);
+  }, [selectedConsultationId, contextLoading, fetchIssuesData]);
 
   // Load selected issue detail and evidence
   useEffect(() => {
@@ -176,7 +176,6 @@ export default function Issues() {
   });
 
   const totalEvidencePages = Math.ceil(evidence.total / 20) || 1;
-  const currentLifecycle = selectedIssueName ? evolutionMap[selectedIssueName] || 'PERSISTENT' : 'PERSISTENT';
 
   return (
     <div className="space-y-4 max-w-7xl mx-auto">
