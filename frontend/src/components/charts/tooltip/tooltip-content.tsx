@@ -19,9 +19,9 @@ export interface TooltipContentProps {
 export function TooltipContent({ title, rows, children }: TooltipContentProps) {
   return (
     <div className="overflow-hidden">
-      <div className="px-3 py-2.5">
+      <div className="px-3.5 py-2.5">
         {title && (
-          <div className="mb-2 text-left font-medium text-chart-tooltip-foreground text-xs">
+          <div className="mb-2 text-left font-bold text-slate-100 text-xs tracking-wide border-b border-slate-700/60 pb-1.5">
             {title}
           </div>
         )}
@@ -33,14 +33,14 @@ export function TooltipContent({ title, rows, children }: TooltipContentProps) {
             >
               <div className="flex items-center gap-2">
                 <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/20"
                   style={{ backgroundColor: row.color }}
                 />
-                <span className="text-chart-tooltip-muted text-sm">
+                <span className="text-slate-300 font-medium text-xs">
                   {row.label}
                 </span>
               </div>
-              <span className="font-medium text-chart-tooltip-foreground text-sm tabular-nums">
+              <span className="font-bold text-white text-xs tabular-nums">
                 {typeof row.value === "number" ? intFmt(row.value) : row.value}
               </span>
             </div>
