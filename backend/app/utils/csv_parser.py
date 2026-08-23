@@ -96,6 +96,22 @@ def _clean(val) -> str:
     s = str(val).strip()
     return s if s.lower() != "nan" else ""
 
+def _sniff_delimiter(sample_bytes: bytes) -> str:
+    """Detect delimiter by counting commas, semicolons, tabs, and pipes in the first line."""
+    try:
+        sample_str = sample_bytes[:2048].decode('utf-8', errors='ignore')
+        first_line = sample_str.split('\n')[0] if '\n' in sample_str else sample_str
+        counts = {
+            ',': first_line.count(','),
+            ';': first_line.count(';'),
+            '\t': first_line.count('\t'),
+            '|': first_line.count('|'),
+        }
+        best = max(counts, key=counts.get)
+        return best if counts[best] > 0 else ','
+    except Exception:
+        return ','
+
 def parse_csv(file_content: bytes, max_rows: int = 15000) -> dict[str, Any]:
     row_errors: list[dict[str, Any]] = []
     warnings: list[str] = []
@@ -106,19 +122,19 @@ def parse_csv(file_content: bytes, max_rows: int = 15000) -> dict[str, Any]:
     if len(file_content) > 25 * 1024 * 1024:
         return {"valid": False, "errors": ["File exceeds 25MB limit"], "warnings": [], "rows": []}
 
+    delim = _sniff_delimiter(file_content)
     df = None
     encodings_to_try = ["utf-8-sig", "utf-8", "utf-16", "utf-16le", "latin-1", "cp1252"]
 
     for enc in encodings_to_try:
         try:
-            # First try auto-detecting separator with python engine
-            df = pd.read_csv(io.BytesIO(file_content), skip_blank_lines=True, encoding=enc, sep=None, engine='python')
+            df = pd.read_csv(io.BytesIO(file_content), skip_blank_lines=True, encoding=enc, sep=delim)
             if df is not None and not df.empty:
                 break
         except Exception:
             try:
                 # Fallback to standard comma separated
-                df = pd.read_csv(io.BytesIO(file_content), skip_blank_lines=True, encoding=enc)
+                df = pd.read_csv(io.BytesIO(file_content), skip_blank_lines=True, encoding=enc, sep=',')
                 if df is not None and not df.empty:
                     break
             except Exception:
@@ -160,18 +176,19 @@ def parse_csv(file_content: bytes, max_rows: int = 15000) -> dict[str, Any]:
     filtered_count = 0
     failed_count = 0
 
-    for idx, row in df.iterrows():
+    for i, (_, row) in enumerate(df.iterrows(), start=2):
+        row_num = i
         try:
             raw_comment = row.get("comment", "")
             if pd.isna(raw_comment):
                 filtered_count += 1
-                row_errors.append({"row_number": idx + 2, "status": "FILTERED", "reason": "Empty comment"})
+                row_errors.append({"row_number": row_num, "status": "FILTERED", "reason": "Empty comment"})
                 continue
 
             comment = str(raw_comment).strip()
-            if not comment or comment.lower() == "nan":
+            if not comment or comment.lower() in ("nan", "null", "none", "n/a", "#n/a", "undefined", "-", "."):
                 filtered_count += 1
-                row_errors.append({"row_number": idx + 2, "status": "FILTERED", "reason": "Empty comment"})
+                row_errors.append({"row_number": row_num, "status": "FILTERED", "reason": "Empty comment"})
                 continue
                 
             version = _normalize_version(row.get("version"))
@@ -185,11 +202,11 @@ def parse_csv(file_content: bytes, max_rows: int = 15000) -> dict[str, Any]:
                 "subsection": subsection if subsection else None,
                 "stakeholder": stakeholder,
                 "version": version,
-                "row_number": idx + 2
+                "row_number": row_num
             })
         except Exception as e:
             failed_count += 1
-            row_errors.append({"row_number": idx + 2, "status": "FAILED", "reason": f"Malformed row: {str(e)}"})
+            row_errors.append({"row_number": row_num, "status": "FAILED", "reason": f"Malformed row: {str(e)}"})
 
     total_rows = len(df)
     processed_rows = len(valid_rows)

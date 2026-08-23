@@ -160,17 +160,19 @@ def process_and_store_comments(
                     "reason": f"Database insertion failed: {str(row_err)}"
                 })
 
+    default_version_id = next(iter(version_map.values())) if version_map else None
+
     for row in rows:
         version_key = row.get("version", "v1.0")
-        version_id = version_map.get(version_key)
+        version_id = version_map.get(version_key) or default_version_id
         if not version_id:
-            failed_rows += 1
-            row_errors.append({
-                "row_number": row.get("row_number", -1),
-                "status": "FAILED", 
-                "reason": f"Version '{version_key}' mapping failed."
-            })
-            continue
+            # Dynamically create version record if none existed
+            dv = DraftVersion(consultation_id=consultation_id, version_number=version_key or "v1.0", label=version_key or "v1.0")
+            db.add(dv)
+            db.flush()
+            version_id = dv.id
+            version_map[version_key] = version_id
+            default_version_id = version_id
 
         try:
             analysis_result = analyze_comment_text(row["comment"])
