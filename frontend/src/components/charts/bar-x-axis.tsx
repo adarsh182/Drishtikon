@@ -50,6 +50,7 @@ function BarXAxisLabel({
   }
 
   if (angle) {
+    const isPositive = angle > 0;
     return (
       <div
         className="absolute pointer-events-none"
@@ -58,7 +59,7 @@ function BarXAxisLabel({
           bottom: 12,
           width: 0,
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent: isPositive ? "flex-start" : "flex-end",
         }}
       >
         <motion.span
@@ -67,10 +68,11 @@ function BarXAxisLabel({
           initial={{ opacity: 1 }}
           style={{
             transform: `rotate(${angle}deg)`,
-            transformOrigin: "top right",
-            textAlign: "right",
+            transformOrigin: isPositive ? "top left" : "top right",
+            textAlign: isPositive ? "left" : "right",
             whiteSpace: "nowrap",
-            paddingRight: "6px",
+            paddingLeft: isPositive ? "4px" : "0px",
+            paddingRight: isPositive ? "0px" : "4px",
           }}
           transition={{ duration: 0.4, ease: "easeInOut" }}
         >
