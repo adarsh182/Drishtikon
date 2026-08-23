@@ -77,14 +77,14 @@ export default function Layout() {
       </div>
       <div>
         <div className="flex items-baseline gap-1.5">
-          <h1 className="text-sm font-bold tracking-tight text-slate-900 uppercase font-sans">
+          <h1 className="text-sm font-bold tracking-tight text-white uppercase font-sans">
             Drishtikon
           </h1>
           <span className="text-[10px] font-bold text-amber-600 font-sans tracking-normal">
             दृष्टिकोण
           </span>
         </div>
-        <p className="text-[9px] uppercase tracking-widest text-slate-500 font-semibold mt-0.5">
+        <p className="text-[9px] uppercase tracking-widest text-[#ffffff] font-semibold mt-0.5">
           E-Consultation Analytics
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function Layout() {
       <aside
         className={`${
           mobileMenuOpen ? 'flex' : 'hidden'
-        } lg:flex w-full lg:w-64 bg-white text-slate-600 flex-col flex-shrink-0 border-r border-slate-200 z-50 absolute lg:static top-[62px] lg:top-0 bottom-0 overflow-y-auto shadow-[1px_0_10px_rgba(0,0,0,0.02)]`}
+        } lg:flex w-full lg:w-64 bg-[#212122] text-slate-600 flex-col flex-shrink-0 border-r border-slate-200 z-50 absolute lg:static top-[62px] lg:top-0 bottom-0 overflow-y-auto shadow-[1px_0_10px_rgba(0,0,0,0.02)]`}
       >
         {/* Desktop Institutional Branding Header */}
         <div className="hidden lg:flex p-5 border-b border-slate-100 items-center gap-3">
@@ -116,9 +116,9 @@ export default function Layout() {
         </div>
 
         {/* Compact Dataset Selector */}
-        <div className="px-4 lg:px-5 py-4 border-b border-slate-100 bg-slate-50/50">
+        <div className="px-4 lg:px-5 py-4 border-b border-slate-100 bg-[#212122]">
           <div className="flex items-center justify-between mb-2">
-            <label htmlFor="active-dataset" className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+            <label htmlFor="active-dataset" className="block text-[10px] font-bold text-[#ffffff] uppercase tracking-widest">
               Active Dataset
             </label>
             {consultations.length > 0 && (
@@ -129,7 +129,7 @@ export default function Layout() {
                   setDeleteError(null);
                   setDeleteModalOpen(true);
                 }}
-                className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors hover:bg-rose-50"
+                className="text-[#f8eed4] hover:text-rose-600 p-1 rounded transition-colors hover:bg-rose-50"
                 title="Delete dataset"
               >
                 <Trash2 size={13} />
@@ -141,7 +141,7 @@ export default function Layout() {
               id="active-dataset"
               value={selectedConsultationId ?? ''}
               onChange={handleConsultationChange}
-              className="w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-md px-3 py-2 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 cursor-pointer truncate transition-colors shadow-sm"
+              className="w-full bg-[#ffffff] hover:bg-[#ffffff] border border-slate-200 text-slate-800 text-sm font-medium rounded-md px-3 py-2 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#212122] cursor-pointer truncate transition-colors shadow-sm"
             >
               {consultations.length === 0 ? (
                 <option value="">No consultations loaded</option>
@@ -171,8 +171,8 @@ export default function Layout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-semibold transition-all duration-200 ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700 shadow-[inset_3px_0_0_0_#4f46e5]'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:shadow-[inset_3px_0_0_0_#cbd5e1]'
+                    ? 'bg-[#f8eed4] text-[#212122] shadow-[inset_3px_0_0_0_#c7ad57]'
+                    : 'text-white hover:bg-[#f8eed4] hover:text-[#212122] hover:shadow-[inset_3px_0_0_0_#cbd5e1]'
                 }`
               }
             >

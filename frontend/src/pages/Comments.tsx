@@ -226,7 +226,7 @@ export default function Comments() {
         </p>
         <Link
           to="/upload"
-          className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
         >
           Upload Consultation CSV
         </Link>
@@ -263,7 +263,7 @@ export default function Comments() {
             placeholder="Live search comment text, translation, issue, stakeholder, section, or ID (#436)..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full pl-10 pr-10 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-md text-sm font-medium focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-400"
+            className="w-full pl-10 pr-10 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-md text-sm font-medium focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-slate-400"
           />
           {searchInput && (
             <button
@@ -285,7 +285,7 @@ export default function Comments() {
           <select
             value={version}
             onChange={(e) => { setVersion(e.target.value); setPage(1); }}
-            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 hover:border-slate-300 transition-colors"
+            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 hover:border-slate-300 transition-colors"
           >
             <option value="">All Versions</option>
             {versionsList.map((v) => (
@@ -298,7 +298,7 @@ export default function Comments() {
           <select
             value={sentiment}
             onChange={(e) => { setSentiment(e.target.value); setPage(1); }}
-            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 hover:border-slate-300 transition-colors"
+            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 hover:border-slate-300 transition-colors"
           >
             <option value="">All Sentiments</option>
             <option value="Positive">Positive</option>
@@ -309,7 +309,7 @@ export default function Comments() {
           <select
             value={issue}
             onChange={(e) => { setIssue(e.target.value); setPage(1); }}
-            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 hover:border-slate-300 transition-colors max-w-[200px] truncate"
+            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 hover:border-slate-300 transition-colors max-w-[200px] truncate"
           >
             <option value="">All Issues</option>
             {issuesList.map((i) => (
@@ -322,7 +322,7 @@ export default function Comments() {
           <select
             value={language}
             onChange={(e) => { setLanguage(e.target.value); setPage(1); }}
-            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 hover:border-slate-300 transition-colors"
+            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 hover:border-slate-300 transition-colors"
           >
             <option value="">All Languages</option>
             {LANG_OPTIONS.map((l) => (
@@ -335,7 +335,7 @@ export default function Comments() {
           <select
             value={stakeholder}
             onChange={(e) => { setStakeholder(e.target.value); setPage(1); }}
-            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 hover:border-slate-300 transition-colors"
+            className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 hover:border-slate-300 transition-colors"
           >
             <option value="">All Stakeholders</option>
             {STAKEHOLDERS.map((st) => (
@@ -404,10 +404,10 @@ export default function Comments() {
                       key={c.id}
                       onClick={() => setSelectedComment(c)}
                       className={`cursor-pointer transition-colors ${
-                        isSelected ? 'bg-indigo-50/70' : 'hover:bg-slate-50'
+                        isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
                       }`}
                     >
-                      <td className={`py-4 px-4 text-center font-mono text-slate-400 font-bold text-xs ${isSelected ? 'border-l-4 border-indigo-600' : 'border-l-4 border-transparent'}`}>
+                      <td className={`py-4 px-4 text-center font-mono text-slate-400 font-bold text-xs ${isSelected ? 'border-l-4 border-blue-600' : 'border-l-4 border-transparent'}`}>
                         #{c.id}
                       </td>
                       <td className="py-4 px-4">
@@ -417,7 +417,7 @@ export default function Comments() {
                               {c.detected_language}
                             </span>
                           )}
-                          <p className={`text-sm leading-relaxed font-serif line-clamp-2 ${isSelected ? 'text-indigo-950 font-medium' : 'text-slate-800'}`}>
+                          <p className={`text-sm leading-relaxed font-serif line-clamp-2 ${isSelected ? 'text-blue-950 font-medium' : 'text-slate-800'}`}>
                             "{highlightText(c.text, debouncedSearch)}"
                           </p>
                         </div>
@@ -446,7 +446,7 @@ export default function Comments() {
                             e.stopPropagation();
                             setSelectedComment(c);
                           }}
-                          className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-end gap-1 transition-colors ml-auto"
+                          className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center justify-end gap-1 transition-colors ml-auto"
                         >
                           Inspect <ArrowRight size={14} strokeWidth={2.5} />
                         </button>
@@ -509,7 +509,7 @@ export default function Comments() {
           >
             {/* Drawer Header */}
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>
+              <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
               <div className="flex items-center gap-3 pl-2">
                 <span className="text-sm font-bold text-slate-900 tracking-tight">
                   Record #{selectedComment.id}
@@ -523,7 +523,7 @@ export default function Comments() {
                   to={`/comments/${selectedComment.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-md transition-colors border border-transparent hover:border-indigo-100"
+                  className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors border border-transparent hover:border-blue-100"
                   title="Open direct permanent link in new tab"
                 >
                   <ExternalLink size={16} strokeWidth={2.5} />
@@ -560,10 +560,10 @@ export default function Comments() {
 
               {/* Translation in place of Extracted Argument */}
               {selectedComment.detected_language && selectedComment.detected_language !== 'en' ? (
-                <div className="bg-indigo-50/60 border border-indigo-100 rounded-lg p-4 space-y-3 shadow-sm">
+                <div className="bg-blue-50/60 border border-blue-100 rounded-lg p-4 space-y-3 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-900 flex items-center gap-1.5">
-                      <Languages size={14} className="text-indigo-600" /> English Translation
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-blue-900 flex items-center gap-1.5">
+                      <Languages size={14} className="text-blue-600" /> English Translation
                     </span>
                     {selectedComment.english_translation ? (
                       <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md uppercase tracking-wider flex items-center gap-1 shadow-sm">
@@ -574,11 +574,11 @@ export default function Comments() {
                         type="button"
                         onClick={(e) => handleTranslate(e, selectedComment.id, selectedComment)}
                         disabled={translating.has(selectedComment.id)}
-                        className="text-[10px] font-bold text-indigo-700 hover:text-white hover:bg-indigo-600 uppercase tracking-widest transition-all bg-white border border-indigo-200 px-3 py-1 rounded-md disabled:opacity-50 shadow-sm active:scale-95 flex items-center gap-1.5"
+                        className="text-[10px] font-bold text-blue-700 hover:text-white hover:bg-blue-600 uppercase tracking-widest transition-all bg-white border border-blue-200 px-3 py-1 rounded-md disabled:opacity-50 shadow-sm active:scale-95 flex items-center gap-1.5"
                       >
                         {translating.has(selectedComment.id) ? (
                           <>
-                            <Loader2 size={12} className="animate-spin text-indigo-600" />
+                            <Loader2 size={12} className="animate-spin text-blue-600" />
                             <span>Translating...</span>
                           </>
                         ) : (
@@ -592,23 +592,23 @@ export default function Comments() {
                   </div>
 
                   {translating.has(selectedComment.id) ? (
-                    <div className="bg-white/90 border border-indigo-100 rounded-md p-4 space-y-2.5 shadow-sm animate-pulse">
-                      <div className="flex items-center gap-2 text-indigo-700 text-xs font-bold uppercase tracking-wider">
-                        <Sparkles size={14} className="animate-spin text-indigo-600" />
+                    <div className="bg-white/90 border border-blue-100 rounded-md p-4 space-y-2.5 shadow-sm animate-pulse">
+                      <div className="flex items-center gap-2 text-blue-700 text-xs font-bold uppercase tracking-wider">
+                        <Sparkles size={14} className="animate-spin text-blue-600" />
                         <span>Translating {LANG_NAMES[selectedComment.detected_language || 'en'] || selectedComment.detected_language} text...</span>
                       </div>
                       <div className="space-y-1.5 pt-1">
-                        <div className="h-2.5 bg-indigo-100/80 rounded w-full animate-pulse" />
-                        <div className="h-2.5 bg-indigo-100/60 rounded w-4/5 animate-pulse" />
+                        <div className="h-2.5 bg-blue-100/80 rounded w-full animate-pulse" />
+                        <div className="h-2.5 bg-blue-100/60 rounded w-4/5 animate-pulse" />
                       </div>
                     </div>
                   ) : selectedComment.english_translation ? (
-                    <blockquote className="text-sm text-indigo-950 font-serif italic leading-relaxed pl-3 border-l-2 border-indigo-400 bg-white/70 p-3.5 rounded-r-md shadow-sm animate-in fade-in zoom-in-95 duration-200">
+                    <blockquote className="text-sm text-blue-950 font-serif italic leading-relaxed pl-3 border-l-2 border-blue-400 bg-white/70 p-3.5 rounded-r-md shadow-sm animate-in fade-in zoom-in-95 duration-200">
                       "{selectedComment.english_translation}"
                     </blockquote>
                   ) : (
-                    <div className="text-xs text-indigo-600/90 font-medium py-1">
-                      Click <strong className="font-bold text-indigo-800">"Translate to English"</strong> to view this submission in English.
+                    <div className="text-xs text-blue-600/90 font-medium py-1">
+                      Click <strong className="font-bold text-blue-800">"Translate to English"</strong> to view this submission in English.
                     </div>
                   )}
                 </div>
@@ -635,7 +635,7 @@ export default function Comments() {
 
                   <div className="flex justify-between items-center bg-slate-50 p-2.5 rounded-md border border-slate-100">
                     <span className="text-slate-500 font-bold text-xs uppercase tracking-wider">Confidence Score</span>
-                    <span className="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-sm border border-indigo-100">
+                    <span className="font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm border border-blue-100">
                       {selectedComment.confidence != null ? `${Math.round(selectedComment.confidence * 100)}%` : '—'}
                     </span>
                   </div>
@@ -677,9 +677,9 @@ export default function Comments() {
                   <div className="pt-4">
                     <Link
                       to={`/issues?issue=${encodeURIComponent(selectedComment.issue)}`}
-                      className="flex items-center justify-center gap-2 w-full py-3 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white rounded-md font-bold text-sm border border-indigo-200 hover:border-indigo-600 transition-all shadow-sm active:scale-95"
+                      className="flex items-center justify-center gap-2 w-full py-3 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white rounded-md font-bold text-sm border border-blue-200 hover:border-blue-600 transition-all shadow-sm active:scale-95"
                     >
-                      Browse Issue Deep-Dive <ArrowRight size={16} strokeWidth={2.5} />
+                      Dive-Deeper <ArrowRight size={16} strokeWidth={2.5} />
                     </Link>
                   </div>
                 )}

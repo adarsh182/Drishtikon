@@ -13,6 +13,8 @@ const X_AXIS_POSITION_TWEEN_MS = DEFAULT_Y_DOMAIN_TWEEN_MS;
 export interface XAxisProps {
   /** Number of ticks to show (including first and last). Default: 5. */
   numTicks?: number;
+  /** Optional labels aligned with the chart data points. */
+  labels?: string[];
   /** Width of the date ticker box for fade calculation. Default: 50 */
   tickerHalfWidth?: number;
   /**
@@ -574,12 +576,14 @@ export function XAxis(props: XAxisProps) {
 
 const XAxisInner = memo(function XAxisInner({
   numTicks = 5,
+  labels,
   tickerHalfWidth = 50,
   tickMode = "data",
   container,
 }: XAxisProps & { container: HTMLDivElement }) {
   const { xScale, margin, tooltipData, data, xAccessor, dateLabels, xDomain } =
     useChart();
+  const axisLabels = labels ?? dateLabels;
 
   const labelsToShow = useMemo(() => {
     const projectionExtendsScale =
@@ -604,7 +608,7 @@ const XAxisInner = memo(function XAxisInner({
 
     const dataTicks = buildDataAlignedTicks({
       data,
-      dateLabels,
+      dateLabels: axisLabels,
       marginLeft: margin.left,
       targetTickCount: numTicks,
       xAccessor,
@@ -629,6 +633,7 @@ const XAxisInner = memo(function XAxisInner({
     xDomain,
     data,
     dateLabels,
+    axisLabels,
     xAccessor,
     xScale,
     margin.left,
@@ -639,7 +644,7 @@ const XAxisInner = memo(function XAxisInner({
   const crosshairX = tooltipData ? tooltipData.x + margin.left : null;
   const hoveredLabel =
     isHovering && tooltipData
-      ? (dateLabels[tooltipData.index] ??
+      ? (axisLabels[tooltipData.index] ??
         shortDateFmt.format(xAccessor(tooltipData.point)))
       : null;
 

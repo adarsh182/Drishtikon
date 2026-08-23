@@ -21,6 +21,7 @@ import { BarChart } from '../components/charts/bar-chart';
 import { Bar } from '../components/charts/bar';
 import { Grid } from '../components/charts/grid';
 import { BarXAxis } from '../components/charts/bar-x-axis';
+import { XAxis } from '../components/charts/x-axis';
 import { ChartTooltip, TooltipContent } from '../components/charts/tooltip';
 
 const COLORS = {
@@ -111,7 +112,7 @@ export default function PolicyEvolution() {
         </p>
         <Link
           to="/upload"
-          className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
         >
           Upload Consultation CSV <ArrowRight size={16} />
         </Link>
@@ -158,7 +159,7 @@ export default function PolicyEvolution() {
         <div>
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900">Policy Evolution</h2>
-            <span className="px-2 py-1 text-xs font-bold text-indigo-700 bg-indigo-50 rounded border border-indigo-200/50 font-mono tracking-wider">
+            <span className="px-2 py-1 text-xs font-bold text-blue-700 bg-blue-50 rounded border border-blue-200/50 font-mono tracking-wider">
               {versions.join(' → ')}
             </span>
           </div>
@@ -202,8 +203,8 @@ export default function PolicyEvolution() {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg p-5 flex items-start gap-4 shadow-sm hover:border-indigo-300 transition-colors">
-          <div className="w-10 h-10 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+        <div className="bg-white border border-slate-200 rounded-lg p-5 flex items-start gap-4 shadow-sm hover:border-blue-300 transition-colors">
+          <div className="w-10 h-10 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
             <Activity size={20} strokeWidth={2.5} />
           </div>
           <div>
@@ -248,9 +249,10 @@ export default function PolicyEvolution() {
               {versions.length} Drafts
             </span>
           </div>
-          <div className="h-[260px] w-full min-w-0 overflow-hidden">
-            <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 20, left: 28 }}>
+          <div className="h-[260px] w-full min-w-0">
+            <AreaChart className="h-full !aspect-auto" data={sentimentChartData} animationDuration={1100} aspectRatio="2.2 / 1" margin={{ top: 20, right: 28, bottom: 40, left: 28 }}>
               <Grid horizontal numTicksRows={5} />
+              <XAxis labels={versions} numTicks={versions.length} />
               <Area dataKey="positive_pct" stroke={COLORS.Positive} fill={COLORS.Positive} fillOpacity={0.14} strokeWidth={3} showMarkers fadeEdges={false} />
               <Area dataKey="neutral_pct" stroke={COLORS.Neutral} fill="transparent" fillOpacity={0} strokeWidth={2} fadeEdges={false} />
               <Area dataKey="negative_pct" stroke={COLORS.Negative} fill={COLORS.Negative} fillOpacity={0.12} strokeWidth={3} showMarkers fadeEdges={false} />
@@ -369,7 +371,7 @@ export default function PolicyEvolution() {
                       <td className="py-4 px-5 align-top">
                         <Link
                           to={`/issues?issue=${encodeURIComponent(item.issue)}`}
-                          className="font-bold text-slate-900 group-hover:text-indigo-700 block transition-colors tracking-tight text-[13px]"
+                          className="font-bold text-slate-900 group-hover:text-blue-700 block transition-colors tracking-tight text-[13px]"
                         >
                           {item.issue}
                         </Link>
@@ -385,7 +387,7 @@ export default function PolicyEvolution() {
                             {count > 0 ? (
                               <Link
                                 to={`/issues?issue=${encodeURIComponent(item.issue)}&version=${v}`}
-                                className="inline-flex items-center justify-center min-w-[32px] px-2 py-1 rounded bg-slate-100 text-slate-700 group-hover:bg-indigo-50 group-hover:text-indigo-700 hover:ring-1 hover:ring-indigo-300 transition-all text-xs"
+                                className="inline-flex items-center justify-center min-w-[32px] px-2 py-1 rounded bg-slate-100 text-slate-700 group-hover:bg-blue-50 group-hover:text-blue-700 hover:ring-1 hover:ring-blue-300 transition-all text-xs"
                                 title={`Inspect ${count} comments in ${v}`}
                               >
                                 {count}
@@ -431,7 +433,7 @@ export default function PolicyEvolution() {
                       <td className="py-4 px-5 text-right align-top pt-5 whitespace-nowrap">
                         <Link
                           to={`/issues?issue=${encodeURIComponent(item.issue)}`}
-                          className="text-xs font-bold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 transition-colors"
+                          className="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 transition-colors"
                         >
                           Inspect <ArrowRight size={14} />
                         </Link>

@@ -70,7 +70,7 @@ export default function ConsultationDetail() {
       <div>
         <Link
           to="/consultations"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors uppercase tracking-widest"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-600 transition-colors uppercase tracking-widest"
         >
           <ArrowLeft size={14} strokeWidth={2.5} /> Back to Datasets
         </Link>
@@ -78,7 +78,7 @@ export default function ConsultationDetail() {
 
       {/* Header */}
       <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>
+        <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
         <div className="pl-2">
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold tracking-tight text-slate-900">{consultation.title}</h2>
@@ -94,7 +94,7 @@ export default function ConsultationDetail() {
         <div className="flex items-center gap-3 pl-2 sm:pl-0">
           <button
             onClick={handleSetActiveAndGoToDashboard}
-            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2 rounded-md transition-colors shadow-sm active:scale-95"
+            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2 rounded-md transition-colors shadow-sm active:scale-95"
           >
             <LayoutDashboard size={16} strokeWidth={2.5} /> Open Dashboard
           </button>
@@ -109,9 +109,9 @@ export default function ConsultationDetail() {
 
       {/* Compact KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg border border-slate-200 p-4 shadow-sm hover:border-indigo-300 transition-colors group">
+        <div className="bg-white rounded-lg border border-slate-200 p-4 shadow-sm hover:border-blue-300 transition-colors group">
           <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
-            <MessageSquare size={12} className="text-indigo-400" /> Total Comments
+            <MessageSquare size={12} className="text-blue-400" /> Total Comments
           </p>
           <p className="text-2xl font-black text-slate-900 mt-1 tracking-tight">{dashboard.kpis.total.toLocaleString()}</p>
         </div>
@@ -144,7 +144,7 @@ export default function ConsultationDetail() {
                 <AlertTriangle size={18} strokeWidth={2.5} />
                 <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider">Key Identified Issues</h3>
               </div>
-              <Link to={`/comments?consultation_id=${id}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+              <Link to={`/comments?consultation_id=${id}`} className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
                 All Comments <ArrowRight size={14} />
               </Link>
             </div>
@@ -156,10 +156,10 @@ export default function ConsultationDetail() {
                   <Link
                     key={issue.issue}
                     to={`/issues/${id}/${encodeURIComponent(issue.issue)}`}
-                    className="flex items-center justify-between py-3 px-5 hover:bg-slate-50 transition-colors group relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-indigo-500 before:opacity-0 hover:before:opacity-100 before:transition-opacity"
+                    className="flex items-center justify-between py-3 px-5 hover:bg-slate-50 transition-colors group relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-blue-500 before:opacity-0 hover:before:opacity-100 before:transition-opacity"
                   >
                     <div>
-                      <span className="font-bold text-sm text-slate-900 group-hover:text-indigo-700 block mb-0.5">
+                      <span className="font-bold text-sm text-slate-900 group-hover:text-blue-700 block mb-0.5">
                         {issue.issue}
                       </span>
                       <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">{issue.count} comments</p>
@@ -173,7 +173,7 @@ export default function ConsultationDetail() {
                           {issue.negative_pct}% NEG
                         </span>
                       </div>
-                      <ArrowRight size={16} className="text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all hidden sm:block" />
+                      <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition-all hidden sm:block" />
                     </div>
                   </Link>
                 ))
