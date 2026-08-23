@@ -5,7 +5,7 @@ import type { Comment, SimilarComment } from '../types';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import { sentimentColor } from '../utils/format';
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Globe, Sparkles, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Globe, Sparkles } from 'lucide-react';
 
 const LANG_MAP: Record<string, string> = {
   en: 'English',
@@ -83,7 +83,7 @@ export default function CommentDetail() {
       {/* Navigation Breadcrumb */}
       <div>
         <Link
-          to="/comments"
+          to={`/comments?consultation_id=${comment.consultation_id}`}
           className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft size={13} /> Back to Comments Record
@@ -258,4 +258,3 @@ export default function CommentDetail() {
     </div>
   );
 }
-

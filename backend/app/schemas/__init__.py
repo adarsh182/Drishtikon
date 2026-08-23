@@ -47,6 +47,7 @@ class ConsultationListItem(BaseModel):
 
 class CommentOut(BaseModel):
     id: int
+    consultation_id: int
     text: str
     section: str | None = None
     subsection: str | None = None

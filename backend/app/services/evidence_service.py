@@ -10,6 +10,7 @@ def get_issue_evidence(
     db: Session,
     consultation_id: int,
     issue_name: str,
+    version: str | None = None,
     limit: int = 20,
     offset: int = 0,
 ) -> dict[str, Any]:
@@ -20,6 +21,10 @@ def get_issue_evidence(
         .filter(Comment.consultation_id == consultation_id, CommentAnalysis.issue == issue_name)
         .order_by(CommentAnalysis.confidence.desc())
     )
+    if version:
+        query = query.join(DraftVersion, DraftVersion.id == Comment.version_id).filter(
+            DraftVersion.version_number == version
+        )
     total = query.count()
     comments = query.offset(offset).limit(limit).all()
 
@@ -28,6 +33,7 @@ def get_issue_evidence(
         a = c.analysis
         items.append({
             "id": c.id,
+            "consultation_id": c.consultation_id,
             "text": c.text,
             "sentiment": a.sentiment if a else None,
             "confidence": a.confidence if a else None,

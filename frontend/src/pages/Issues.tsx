@@ -116,16 +116,12 @@ export default function Issues() {
     let active = true;
     setEvidenceLoading(true);
 
-    getIssueEvidence(selectedConsultationId, selectedIssueName, evidencePage)
+    getIssueEvidence(selectedConsultationId, selectedIssueName, evidencePage, selectedVersionFilter || undefined)
       .then((res) => {
         if (active) {
-          // If version filter active, filter client-side or display matching items
-          const filteredItems = selectedVersionFilter
-            ? res.items.filter((c) => c.version === selectedVersionFilter)
-            : res.items;
           setEvidence({
-            total: selectedVersionFilter ? filteredItems.length : res.total,
-            items: filteredItems,
+            total: res.total,
+            items: res.items,
           });
           setEvidenceLoading(false);
         }

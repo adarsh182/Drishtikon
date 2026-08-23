@@ -1,23 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useConsultation } from '../context/ConsultationContext';
-import { getComments, getVersions, getIssues, translateComment } from '../services/api';
+import { getComments, getVersions, getIssues, getStakeholders, translateComment } from '../services/api';
 import type { Comment, Version, Issue } from '../types';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import { sentimentColor } from '../utils/format';
 import { Search, ChevronLeft, ChevronRight, X, ArrowRight, ExternalLink, MessageSquare, Filter, Languages, Sparkles, Loader2, Check } from 'lucide-react';
-
-const STAKEHOLDERS = [
-  'Small Business',
-  'Large Enterprise',
-  'Professional',
-  'Industry Association',
-  'NGO',
-  'Citizen',
-  'Legal Professional',
-  'Other',
-];
 
 const LANG_OPTIONS = [
   { code: 'en', name: 'English' },
@@ -85,6 +74,7 @@ export default function Comments() {
   const [total, setTotal] = useState<number>(0);
   const [versionsList, setVersionsList] = useState<Version[]>([]);
   const [issuesList, setIssuesList] = useState<Issue[]>([]);
+  const [stakeholderOptions, setStakeholderOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,23 +89,23 @@ export default function Comments() {
 
   // Slide-over drawer state
   const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
-  const [translatedComments, setTranslatedComments] = useState<Set<number>>(new Set());
   const [translating, setTranslating] = useState<Set<number>>(new Set());
+  const [translationError, setTranslationError] = useState<string | null>(null);
 
   const handleTranslate = async (e: React.MouseEvent, id: number, currentComment: Comment) => {
     e.stopPropagation();
     
     if (!currentComment.english_translation) {
       try {
+        setTranslationError(null);
         setTranslating(prev => new Set(prev).add(id));
         const res = await translateComment(id);
         if (res.translation) {
-          setTranslatedComments(prev => new Set(prev).add(id));
           setComments(prev => prev.map(c => c.id === id ? { ...c, english_translation: res.translation } : c));
           setSelectedComment(prev => (prev && prev.id === id ? { ...prev, english_translation: res.translation } : prev));
         }
-      } catch (err) {
-        console.error("Translation failed:", err);
+      } catch {
+        setTranslationError('Translation is unavailable right now. Please try again shortly.');
       } finally {
         setTranslating(prev => {
           const next = new Set(prev);
@@ -123,13 +113,6 @@ export default function Comments() {
           return next;
         });
       }
-    } else {
-      setTranslatedComments(prev => {
-        const next = new Set(prev);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        return next;
-      });
     }
   };
 
@@ -137,6 +120,9 @@ export default function Comments() {
     if (!selectedConsultationId) return;
     getVersions(selectedConsultationId).then(setVersionsList).catch(() => {});
     getIssues(selectedConsultationId).then(setIssuesList).catch(() => {});
+    getStakeholders(selectedConsultationId)
+      .then((data) => setStakeholderOptions(data.stakeholders.map((item) => item.stakeholder)))
+      .catch(() => setStakeholderOptions([]));
   }, [selectedConsultationId]);
 
   const [loadingText, setLoadingText] = useState<string>('Connecting to Drishtikon analysis server...');
@@ -338,7 +324,7 @@ export default function Comments() {
             className="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 font-bold text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 hover:border-slate-300 transition-colors"
           >
             <option value="">All Stakeholders</option>
-            {STAKEHOLDERS.map((st) => (
+            {stakeholderOptions.map((st) => (
               <option key={st} value={st}>
                 {st}
               </option>
@@ -610,6 +596,11 @@ export default function Comments() {
                     <div className="text-xs text-blue-600/90 font-medium py-1">
                       Click <strong className="font-bold text-blue-800">"Translate to English"</strong> to view this submission in English.
                     </div>
+                  )}
+                  {translationError && (
+                    <p role="alert" className="text-xs font-medium text-rose-700">
+                      {translationError}
+                    </p>
                   )}
                 </div>
               ) : null}

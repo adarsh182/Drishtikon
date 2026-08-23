@@ -87,7 +87,7 @@ export async function getDashboard(id: number): Promise<DashboardData> {
 export async function getComments(
   consultationId: number,
   params?: any
-): Promise<{ items: Comment[]; total: number; page: number; size: number }> {
+): Promise<{ items: Comment[]; total: number; page: number; page_size: number }> {
   const { data } = await api.get(`/comments`, {
     params: { consultation_id: consultationId, ...params },
   });
@@ -109,13 +109,25 @@ export async function getIssues(consultationId: number): Promise<Issue[]> {
   return data;
 }
 
+export async function getStakeholders(consultationId: number): Promise<Pick<DashboardData, 'stakeholders'>> {
+  const { data } = await api.get(`/stakeholders/${consultationId}`);
+  return data;
+}
+
 export async function getIssueDetail(consultationId: number, issueName: string): Promise<IssueDetail> {
   const { data } = await api.get(`/issues/${consultationId}/${encodeURIComponent(issueName)}`);
   return data;
 }
 
-export async function getIssueEvidence(consultationId: number, issueName: string, page = 1): Promise<{ total: number; items: Comment[]; issue: string }> {
-  const { data } = await api.get(`/issues/${consultationId}/${encodeURIComponent(issueName)}/evidence`, { params: { page } });
+export async function getIssueEvidence(
+  consultationId: number,
+  issueName: string,
+  page = 1,
+  version?: string,
+): Promise<{ total: number; items: Comment[]; issue: string }> {
+  const params: Record<string, string | number> = { page };
+  if (version) params.version = version;
+  const { data } = await api.get(`/issues/${consultationId}/${encodeURIComponent(issueName)}/evidence`, { params });
   return data;
 }
 
@@ -167,4 +179,3 @@ export function getDemoDownloadUrl() {
 }
 
 export default api;
-

@@ -133,7 +133,7 @@ export default function IssueDetail() {
         </div>
 
         <Link
-          to={`/comments?issue=${encodeURIComponent(detail.issue)}`}
+          to={`/comments?consultation_id=${consultationId}&issue=${encodeURIComponent(detail.issue)}`}
           className="text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-3 py-1.5 rounded transition-colors self-start sm:self-auto"
         >
           Browse All {detail.count} Comments →

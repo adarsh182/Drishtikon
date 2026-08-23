@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session, joinedload
@@ -31,6 +33,7 @@ from app.services.evolution_service import get_comparison, get_issue_evolution
 from app.utils.csv_parser import parse_csv
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.get("/")
@@ -522,11 +525,19 @@ def get_issue_detail(consultation_id: int, issue_name: str, db: Session = Depend
 def issue_evidence(
     consultation_id: int,
     issue_name: str,
+    version: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=50),
     db: Session = Depends(get_db),
 ):
-    data = get_issue_evidence(db, consultation_id, issue_name, limit=page_size, offset=(page - 1) * page_size)
+    data = get_issue_evidence(
+        db,
+        consultation_id,
+        issue_name,
+        version=version,
+        limit=page_size,
+        offset=(page - 1) * page_size,
+    )
     return EvidenceResponse(
         total=data["total"],
         issue=data["issue"],
@@ -820,6 +831,7 @@ def _comment_to_out(c: Comment) -> CommentOut:
     a = c.analysis
     return CommentOut(
         id=c.id,
+        consultation_id=c.consultation_id,
         text=c.text,
         section=c.section,
         subsection=c.subsection,
@@ -845,8 +857,12 @@ def translate_comment(comment_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Comment not found")
     
     if not comment.analysis:
-        from app.models.comment import CommentAnalysis
-        comment.analysis = CommentAnalysis(comment_id=comment.id)
+        comment.analysis = CommentAnalysis(
+            comment_id=comment.id,
+            sentiment="Neutral",
+            confidence=0.0,
+            model_name="translation-only",
+        )
         db.add(comment.analysis)
 
     # Return cached translation if it exists and is distinct from original text
@@ -859,6 +875,6 @@ def translate_comment(comment_id: int, db: Session = Depends(get_db)):
         comment.analysis.english_translation = translation
         db.commit()
         return {"translation": translation}
-    except Exception as e:
-        logger.error(f"Failed to translate comment {comment_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail="Translation failed")
+    except Exception as exc:
+        logger.exception("Failed to translate comment %s", comment_id)
+        raise HTTPException(status_code=502, detail="Translation service is unavailable") from exc
