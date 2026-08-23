@@ -32,17 +32,21 @@ SUPPORTED_INDIC_LANGUAGES = {"en", "hi", "mr", "gu", "bn", "ta", "te", "kn", "ml
 _INDIC_SCRIPT_REGEX = re.compile(r"[\u0900-\u0D7F]")
 _LATIN_SCRIPT_REGEX = re.compile(r"[a-zA-Z]")
 
-HINGLISH_MARKERS = {
-    "hai", "hain", "ho", "hoon", "hun", "tha", "thi", "the", "hoga", "hogi", "hoge",
-    "karo", "kare", "karein", "karna", "karne", "kar", "diya", "diye", "gaya", "gayi", "gaye",
+UNAMBIGUOUS_HINGLISH_MARKERS = {
+    "hai", "hain", "hoon", "hun", "tha", "thi", "hoga", "hogi", "hoge",
+    "karo", "kare", "karein", "karna", "karne", "diya", "diye", "gaya", "gayi", "gaye",
     "chahiye", "raha", "rahi", "rahe", "sakta", "sakti", "sakte",
     "bohot", "bahut", "bht", "accha", "achha", "achi", "achhi", "bura", "buri", "badiya", "badhiya",
-    "zyada", "jyada", "kam", "thoda", "thodi", "kaafi", "kuch", "bhi", "nahi", "nahin", "mat",
-    "aur", "lekin", "par", "magar", "ya", "to", "toh", "se", "ko", "me", "mein", "ke", "ki", "ka",
-    "liye", "baad", "pehle", "sath", "saath", "chiz", "cheez", "baat", "sahi", "galat",
-    "ye", "yeh", "wo", "woh", "hum", "aap", "tum", "mera", "meri", "mere", "tera", "teri", "tere",
-    "uska", "uski", "unka", "unki", "inka", "inki", "is", "us", "in", "un",
-    "kya", "kaun", "kaise", "kyun", "kyon", "kab", "kaha", "kahan"
+    "zyada", "jyada", "thoda", "thodi", "kaafi", "kuch", "bhi", "nahi", "nahin", "mat",
+    "lekin", "magar", "toh", "saath", "chiz", "cheez", "baat", "sahi", "galat",
+    "yeh", "woh", "mera", "meri", "mere", "tera", "teri", "tere",
+    "uska", "uski", "unka", "unki", "inka", "inki",
+    "kyun", "kyon", "kaise", "kaha", "kahan"
+}
+
+SECONDARY_HINGLISH_MARKERS = {
+    "aur", "par", "ya", "se", "ko", "ke", "ki", "ka", "ye", "wo", "hum", "aap", "tum",
+    "liye", "baad", "pehle", "kya", "kaun", "kab"
 }
 
 
@@ -64,9 +68,11 @@ def detect_language(text: str) -> tuple[str, float]:
 
     words_lower = set(re.findall(r"\b[a-zA-Z]+\b", cleaned.lower()))
 
-    # 2. Check for Hinglish / Code-mixed Latin script with Indic markers
-    hinglish_matches = words_lower.intersection(HINGLISH_MARKERS)
-    if len(hinglish_matches) >= 2 or (len(hinglish_matches) >= 1 and len(words_lower) <= 5):
+    # 2. Check for Hinglish / Code-mixed Latin script with unambiguous Indic markers
+    primary_matches = words_lower.intersection(UNAMBIGUOUS_HINGLISH_MARKERS)
+    secondary_matches = words_lower.intersection(SECONDARY_HINGLISH_MARKERS)
+
+    if len(primary_matches) >= 1 and (len(primary_matches) + len(secondary_matches) >= 2 or len(words_lower) <= 5):
         return "mixed", 0.88
 
     try:
@@ -86,7 +92,7 @@ def detect_language(text: str) -> tuple[str, float]:
             return lang_code, prob
 
         # Override non-Indic language false positives for Latin-script text with Hinglish markers
-        if hinglish_matches:
+        if primary_matches:
             return "mixed", 0.85
 
         return lang_code, prob

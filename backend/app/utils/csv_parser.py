@@ -97,8 +97,15 @@ def parse_csv(file_content: bytes, max_rows: int = 10000) -> dict[str, Any]:
         return {"valid": False, "errors": ["File exceeds 10MB limit"], "warnings": [], "rows": []}
 
     try:
-        # read_csv handles standard comma escaping automatically
-        df = pd.read_csv(io.BytesIO(file_content), skip_blank_lines=True)
+        # Try UTF-8 first (handles UTF-8 and UTF-8 with BOM)
+        df = pd.read_csv(io.BytesIO(file_content), skip_blank_lines=True, encoding="utf-8")
+    except (UnicodeDecodeError, UnicodeError):
+        try:
+            # Fallback to Latin-1 / ISO-8859-1 (covers Windows-1252 / Western European legacy encodings)
+            df = pd.read_csv(io.BytesIO(file_content), skip_blank_lines=True, encoding="latin-1")
+            warnings.append("File was parsed using Latin-1 fallback encoding.")
+        except Exception as e:
+            return {"valid": False, "errors": [f"Invalid CSV format: {str(e)}"], "warnings": [], "rows": []}
     except Exception as e:
         return {"valid": False, "errors": [f"Invalid CSV format: {str(e)}"], "warnings": [], "rows": []}
 
