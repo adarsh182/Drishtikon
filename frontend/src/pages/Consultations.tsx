@@ -123,9 +123,9 @@ export default function Consultations() {
               ) : (
                 rows.map(({ consultation: c, dash }) => {
                   const isSelected = selectedConsultationId === c.id;
-                  const total = dash ? dash.metrics.total_comments : c.total_comments;
-                  const pos = dash ? `${dash.metrics.sentiment.positive_pct}%` : `${c.positive_pct}%`;
-                  const neg = dash ? `${dash.metrics.sentiment.negative_pct}%` : `${c.negative_pct}%`;
+                  const total = dash ? dash.kpis.total : (c.total_comments || 0);
+                  const pos = dash ? `${dash.kpis.positive_pct}%` : `${c.positive_pct || 0}%`;
+                  const neg = dash ? `${dash.kpis.negative_pct}%` : `${c.negative_pct || 0}%`;
                   const versions = dash ? dash.versions.map((v) => v.version_number).join(', ') : 'v1.0';
 
                   return (

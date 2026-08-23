@@ -8,6 +8,7 @@ export interface Consultation {
   negative_pct?: number;
   top_issues?: string[];
   versions?: Version[];
+  created_at?: string;
 }
 
 export interface Version {

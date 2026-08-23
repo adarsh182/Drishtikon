@@ -210,7 +210,7 @@ export default function UploadPage() {
             </div>
           </div>
 
-          {(result.rows_failed > 0 || result.rows_filtered > 0) && (
+          {((result.rows_failed ?? 0) > 0 || (result.rows_filtered ?? 0) > 0) && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded text-amber-900 text-xs space-y-1">
               <div className="flex items-center justify-between">
                 <p className="font-medium">
