@@ -342,7 +342,7 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="min-h-[260px] w-full min-w-0 flex-1">
-            <BarChart className="h-full w-full !aspect-auto" data={sectionChartData} xDataKey="section" aspectRatio="1.9 / 1" margin={{ top: 16, right: 16, bottom: 44, left: 16 }} stacked>
+            <BarChart className="h-full w-full !aspect-auto" data={sectionChartData} xDataKey="section" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }} stacked>
               <Grid horizontal numTicksRows={5} />
               <BarXAxis maxLabels={6} />
               <Bar dataKey="positive_pct" fill={COLORS.Positive} stackGap={1} />
@@ -407,8 +407,8 @@ export default function Dashboard() {
             </h3>
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Negative Concern %</span>
           </div>
-          <div className="h-[260px] w-full min-w-0">
-            <BarChart className="h-full !aspect-auto" data={data.stakeholders.slice(0, 6)} xDataKey="stakeholder" aspectRatio="1.9 / 1" margin={{ top: 16, right: 16, bottom: 44, left: 16 }}>
+          <div className="h-[260px] w-full min-w-0 overflow-hidden">
+            <BarChart className="h-full !aspect-auto overflow-hidden" data={data.stakeholders.slice(0, 6)} xDataKey="stakeholder" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }}>
               <Grid horizontal numTicksRows={5} />
               <BarXAxis maxLabels={6} />
               <Bar dataKey="negative_pct" fill={COLORS.Negative} />
