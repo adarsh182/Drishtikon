@@ -296,10 +296,10 @@ export default function PolicyEvolution() {
               Top 6 Issues
             </span>
           </div>
-          <div className="h-[280px] w-full min-w-0">
-            <BarChart className="h-full !aspect-auto" data={issueChartData} xDataKey="issue" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 65, left: 60 }}>
+          <div className="h-[260px] w-full min-w-0 overflow-hidden">
+            <BarChart className="h-full !aspect-auto overflow-hidden" data={issueChartData} xDataKey="issue" aspectRatio="1.9 / 1" margin={{ top: 20, right: 20, bottom: 40, left: 20 }}>
               <Grid horizontal numTicksRows={5} />
-              <BarXAxis maxLabels={6} angle={-30} />
+              <BarXAxis maxLabels={6} />
               {versions.map((version, index) => (
                 <Bar key={version} dataKey={version} fill={VERSION_BAR_COLORS[index % VERSION_BAR_COLORS.length]} />
               ))}
@@ -331,11 +331,10 @@ export default function PolicyEvolution() {
               <button
                 key={st}
                 onClick={() => setFilterStatus(st)}
-                className={`px-3 py-1 rounded transition-colors text-[10px] font-bold uppercase tracking-wider ${
-                  filterStatus === st
+                className={`px-3 py-1 rounded transition-colors text-[10px] font-bold uppercase tracking-wider ${filterStatus === st
                     ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
                     : 'text-slate-500 hover:text-slate-800'
-                }`}
+                  }`}
               >
                 {st}
               </button>
@@ -424,13 +423,12 @@ export default function PolicyEvolution() {
 
                       <td className="py-4 px-4 text-center align-top pt-5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-widest ${
-                            item.change_pct < 0
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-widest ${item.change_pct < 0
                               ? 'text-emerald-700 bg-emerald-50'
                               : item.change_pct > 0
-                              ? 'text-rose-700 bg-rose-50'
-                              : 'text-slate-600 bg-slate-100'
-                          }`}
+                                ? 'text-rose-700 bg-rose-50'
+                                : 'text-slate-600 bg-slate-100'
+                            }`}
                         >
                           {item.change_pct < 0 ? (
                             <TrendingDown size={12} strokeWidth={2.5} />

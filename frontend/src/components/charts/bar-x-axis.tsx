@@ -13,8 +13,6 @@ export interface BarXAxisProps {
   showAllLabels?: boolean;
   /** Maximum number of labels to show. Default: 12 */
   maxLabels?: number;
-  /** Label rotation angle in degrees (e.g. -25 or -35). Default: 0 */
-  angle?: number;
 }
 
 interface BarXAxisLabelProps {
@@ -24,7 +22,6 @@ interface BarXAxisLabelProps {
   isHovering: boolean;
   tickerHalfWidth: number;
   labelWidth: number;
-  angle?: number;
 }
 
 function BarXAxisLabel({
@@ -34,7 +31,6 @@ function BarXAxisLabel({
   isHovering,
   tickerHalfWidth,
   labelWidth,
-  angle,
 }: BarXAxisLabelProps) {
   const fadeBuffer = 20;
   const fadeRadius = tickerHalfWidth + fadeBuffer;
@@ -47,39 +43,6 @@ function BarXAxisLabel({
     } else if (distance < fadeRadius) {
       opacity = (distance - tickerHalfWidth) / fadeBuffer;
     }
-  }
-
-  if (angle) {
-    const isPositive = angle > 0;
-    return (
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          left: x,
-          bottom: 12,
-          width: 0,
-          display: "flex",
-          justifyContent: isPositive ? "flex-start" : "flex-end",
-        }}
-      >
-        <motion.span
-          animate={{ opacity }}
-          className={cn("whitespace-nowrap text-chart-label text-[11px] font-semibold text-slate-600")}
-          initial={{ opacity: 1 }}
-          style={{
-            transform: `rotate(${angle}deg)`,
-            transformOrigin: isPositive ? "top left" : "top right",
-            textAlign: isPositive ? "left" : "right",
-            whiteSpace: "nowrap",
-            paddingLeft: isPositive ? "4px" : "0px",
-            paddingRight: isPositive ? "0px" : "4px",
-          }}
-          transition={{ duration: 0.4, ease: "easeInOut" }}
-        >
-          {label}
-        </motion.span>
-      </div>
-    );
   }
 
   // Zero-width container approach for perfect centering
@@ -139,7 +102,6 @@ const BarXAxisInner = memo(function BarXAxisInner({
   tickerHalfWidth = 50,
   showAllLabels = false,
   maxLabels = 12,
-  angle,
   container,
 }: BarXAxisProps & { container: HTMLDivElement }) {
   const { margin, tooltipData, barScale, bandWidth, barXAccessor, data } =
@@ -184,7 +146,6 @@ const BarXAxisInner = memo(function BarXAxisInner({
     <div className="pointer-events-none absolute inset-0">
       {labelsToShow.map((item) => (
         <BarXAxisLabel
-          angle={angle}
           crosshairX={crosshairX}
           isHovering={isHovering}
           key={`${item.label}-${item.x}`}
