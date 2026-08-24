@@ -481,8 +481,8 @@ export default function UploadPage() {
           {/* Action Bar with Tricolor Run Analysis Button */}
           <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-2">
             <a
-              href="/mca_econsultation_demo.csv"
-              download="mca_econsultation_demo.csv"
+              href="/mca_consultation_sample.csv"
+              download="mca_consultation_sample.csv"
               className="w-full sm:w-auto inline-flex justify-center items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 uppercase tracking-wider bg-white border border-slate-200 px-5 py-3 rounded-xl transition-all shadow-sm hover:bg-slate-50"
             >
               <Download size={14} strokeWidth={2.5} /> Download Sample CSV Template
